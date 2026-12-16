@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>自然課：彈簧伸長與力平衡實驗室</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-badge">自然科學互動實驗室</span>
+        <h1>彈簧伸長與力平衡實驗</h1>
+      </div>
+      <nav class="tab-nav" aria-label="實驗切換">
+        <button class="tab-btn active" data-tab="spring">1. 彈簧伸長與彈性疲乏</button>
+        <button class="tab-btn" data-tab="tug">2. 相反的力拔河實驗</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- 實驗一：彈簧伸長測試（含彈性疲乏） -->
+    <section id="tab-spring" class="experiment-panel active">
+      <div class="panel-grid">
+        <!-- 左側：視覺化實驗區 -->
+        <div class="card stage-card">
+          <div class="card-header">
+            <h2>彈簧伸長實驗台</h2>
+            <div class="spring-type-select">
+              <label for="springPreset">彈簧規格：</label>
+              <select id="springPreset">
+                <option value="soft">軟彈簧（原長 10 cm，限度 150 gw）</option>
+                <option value="medium" selected>標準彈簧（原長 10 cm，限度 250 gw）</option>
+                <option value="hard">硬彈簧（原長 10 cm，限度 400 gw）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="spring-stage-wrapper">
+            <svg id="springSvg" viewBox="0 0 420 460" class="spring-svg" aria-label="彈簧伸長實驗圖示">
+              <!-- 支架 -->
+              <rect x="30" y="20" width="16" height="420" rx="4" fill="#475569" />
+              <rect x="20" y="428" width="120" height="14" rx="4" fill="#334155" />
+              <rect x="30" y="20" width="210" height="14" rx="4" fill="#475569" />
+              <!-- 刻度尺 -->
+              <g id="rulerGroup"></g>
+              <!-- 原長基準線 -->
+              <line id="baselineLine" x1="150" y1="134" x2="310" y2="134" stroke="#94a3b8" stroke-dasharray="4 4" stroke-width="1.5" />
+              <text x="315" y="138" font-size="11" fill="#64748b">原長 10 cm</text>
+              <!-- 彈簧本體 -->
+              <path id="springPath" d="" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+              <!-- 掛鉤與砝碼 -->
+              <g id="hookGroup">
+                <path id="hookPath" d="" fill="none" stroke="#334155" stroke-width="3" />
+                <g id="weightsGroup"></g>
+              </g>
+              <!-- 目前長度指標 -->
+              <g id="pointerGroup">
+                <line id="pointerLine" x1="150" y1="134" x2="265" y2="134" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3 3" />
+                <text id="pointerText" x="270" y="138" font-size="12" font-weight="700" fill="#ef4444">10.0 cm</text>
+              </g>
+            </svg>
+          </div>
+
+          <div id="fatigueBanner" class="status-banner normal">
+            彈簧狀態：正常（在彈性限度內，卸下砝碼可恢復原長）
+          </div>
+        </div>
+
+        <!-- 右側：控制面板與數據圖表 -->
+        <div class="control-column">
+          <div class="card">
+            <h3>掛上 / 移除砝碼</h3>
+            <p class="hint">點擊砝碼加入掛鉤，觀察伸長量變化；超過彈性限度會造成「彈性疲乏」。</p>
+            <div class="weight-buttons">
+              <button class="btn weight-btn" data-weight="10">+10 gw</button>
+              <button class="btn weight-btn" data-weight="20">+20 gw</button>
+              <button class="btn weight-btn" data-weight="50">+50 gw</button>
+              <button class="btn weight-btn" data-weight="100">+100 gw</button>
+            </div>
+            <div class="action-row">
+              <button id="removeLastWeight" class="btn btn-secondary">卸下最後一個</button>
+              <button id="clearWeights" class="btn btn-secondary">全部卸下</button>
+              <button id="resetSpring" class="btn btn-danger">更換新彈簧</button>
+            </div>
+
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <span class="metric-label">目前掛重</span>
+                <span id="currentMass" class="metric-value">0 gw</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">彈簧總長</span>
+                <span id="currentLength" class="metric-value">10.0 cm</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">總伸長量</span>
+                <span id="currentExtension" class="metric-value">0.0 cm</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">永久變形（疲乏）</span>
+                <span id="permanentDeform" class="metric-value warn">0.0 cm</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>重量與伸長量關係圖</h3>
+              <button id="recordPointBtn" class="btn btn-primary btn-sm">記錄目前數據</button>
+            </div>
+            <canvas id="springChart" width="420" height="210" class="chart-canvas"></canvas>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>掛重 (gw)</th>
+                    <th>總長 (cm)</th>
+                    <th>伸長量 (cm)</th>
+                    <th>狀態</th>
+                  </tr>
+                </thead>
+                <tbody id="springTableBody">
+                  <tr class="empty-row"><td colspan="5">尚無紀錄，請掛上砝碼後點擊「記錄目前數據」</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 實驗二：相反的力拔河實驗 -->
+    <section id="tab-tug" class="experiment-panel">
+      <div class="card tug-stage-card">
+        <div class="card-header">
+          <h2>兩力拔河與平衡實驗</h2>
+          <div class="tug-controls-top">
+            <button id="tugStartBtn" class="btn btn-primary">開始拔河（釋放）</button>
+            <button id="tugResetBtn" class="btn btn-secondary">重設位置與歸零</button>
+          </div>
+        </div>
+
+        <!-- 平衡提示橫幅 -->
+        <div id="balancePrompt" class="balance-prompt balanced">
+          目前兩側力量相等（0 gw = 0 gw），達成靜力平衡！
+        </div>
+
+        <!-- 拔河視覺化舞台 -->
+        <div class="tug-arena">
+          <div class="arena-label left-label">左側拉力：<strong id="leftForceText">0 gw</strong></div>
+          <div class="arena-label right-label">右側拉力：<strong id="rightForceText">0 gw</strong></div>
+
+          <svg id="tugSvg" viewBox="0 0 760 210" class="tug-svg" aria-label="拔河實驗示意圖">
+            <!-- 軌道與中心線 -->
+            <rect x="60" y="140" width="640" height="10" rx="5" fill="#cbd5e1" />
+            <line x1="380" y1="30" x2="380" y2="175" stroke="#94a3b8" stroke-dasharray="5 5" stroke-width="2" />
+            <text x="380" y="22" text-anchor="middle" font-size="12" fill="#64748b">平衡中心點</text>
+
+            <!-- 左側箭頭 -->
+            <g id="leftArrowGroup">
+              <line id="leftArrowLine" x1="330" y1="105" x2="250" y2="105" stroke="#2563eb" stroke-width="6" stroke-linecap="round" />
+              <polygon id="leftArrowHead" points="250,95 232,105 250,115" fill="#2563eb" />
+            </g>
+
+            <!-- 右側箭頭 -->
+            <g id="rightArrowGroup">
+              <line id="rightArrowLine" x1="430" y1="105" x2="510" y2="105" stroke="#dc2626" stroke-width="6" stroke-linecap="round" />
+              <polygon id="rightArrowHead" points="510,95 528,105 510,115" fill="#dc2626" />
+            </g>
+
+            <!-- 拔河小車 / 繩結 -->
+            <g id="tugCart" transform="translate(380, 105)">
+              <line x1="-220" y1="0" x2="220" y2="0" stroke="#78350f" stroke-width="4" />
+              <rect x="-34" y="-22" width="68" height="44" rx="8" fill="#0f172a" />
+              <circle cx="-18" cy="28" r="8" fill="#475569" />
+              <circle cx="18" cy="28" r="8" fill="#475569" />
+              <circle cx="0" cy="0" r="7" fill="#facc15" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- 左右施力控制區 -->
+        <div class="tug-sides-grid">
+          <div class="side-panel left-side">
+            <h3>左側力量（向左拉）</h3>
+            <div class="force-adjust">
+              <button class="btn btn-sm" data-side="left" data-delta="-50">-50</button>
+              <button class="btn btn-sm" data-side="left" data-delta="-10">-10</button>
+              <span id="leftForceBadge" class="force-badge blue">0 gw</span>
+              <button class="btn btn-sm" data-side="left" data-delta="10">+10</button>
+              <button class="btn btn-sm" data-side="left" data-delta="50">+50</button>
+            </div>
+            <input id="leftForceSlider" type="range" min="0" max="500" step="10" value="0" />
+          </div>
+
+          <div class="side-panel right-side">
+            <h3>右側力量（向右拉）</h3>
+            <div class="force-adjust">
+              <button class="btn btn-sm" data-side="right" data-delta="-50">-50</button>
+              <button class="btn btn-sm" data-side="right" data-delta="-10">-10</button>
+              <span id="rightForceBadge" class="force-badge red">0 gw</span>
+              <button class="btn btn-sm" data-side="right" data-delta="10">+10</button>
+              <button class="btn btn-sm" data-side="right" data-delta="50">+50</button>
+            </div>
+            <input id="rightForceSlider" type="range" min="0" max="500" step="10" value="0" />
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

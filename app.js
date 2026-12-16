@@ -1,0 +1,441 @@
+// ==========================================
+// 頁籤切換
+// ==========================================
+const tabBtns = document.querySelectorAll('.tab-btn');
+const panels = document.querySelectorAll('.experiment-panel');
+
+tabBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.tab;
+    tabBtns.forEach((b) => b.classList.toggle('active', b === btn));
+    panels.forEach((p) => p.classList.toggle('active', p.id === `tab-${target}`));
+  });
+});
+
+// ==========================================
+// 實驗一：彈簧伸長測試（含彈性疲乏）
+// ==========================================
+const SPRING_PRESETS = {
+  soft: { name: '軟彈簧', baseLength: 10, k: 20, elasticLimit: 150 },   // 20 gw / cm
+  medium: { name: '標準彈簧', baseLength: 10, k: 30, elasticLimit: 250 }, // 30 gw / cm
+  hard: { name: '硬彈簧', baseLength: 10, k: 50, elasticLimit: 400 },   // 50 gw / cm
+};
+
+const springState = {
+  presetKey: 'medium',
+  weights: [],            // 掛上的砝碼陣列 (gw)
+  permanentDeform: 0,     // 永久變形量 (cm)
+  currentDisplayLen: 10,  // 動畫用目前顯示長度 (cm)
+  targetLen: 10,          // 目標長度 (cm)
+  records: [],
+};
+
+const springPresetEl = document.getElementById('springPreset');
+const springPathEl = document.getElementById('springPath');
+const hookPathEl = document.getElementById('hookPath');
+const weightsGroupEl = document.getElementById('weightsGroup');
+const rulerGroupEl = document.getElementById('rulerGroup');
+const pointerLineEl = document.getElementById('pointerLine');
+const pointerTextEl = document.getElementById('pointerText');
+const fatigueBannerEl = document.getElementById('fatigueBanner');
+
+const currentMassEl = document.getElementById('currentMass');
+const currentLengthEl = document.getElementById('currentLength');
+const currentExtensionEl = document.getElementById('currentExtension');
+const permanentDeformEl = document.getElementById('permanentDeform');
+const springTableBodyEl = document.getElementById('springTableBody');
+const springChartEl = document.getElementById('springChart');
+
+// 繪製刻度尺（0 ~ 30 cm）
+function initRuler() {
+  const startY = 34; // 支架橫桿底端
+  const pxPerCm = 10;
+  let html = '<rect x="72" y="34" width="28" height="340" fill="#ffffff" stroke="#94a3b8" stroke-width="1" />';
+  for (let cm = 0; cm <= 32; cm++) {
+    const y = startY + cm * pxPerCm;
+    const isMajor = cm % 5 === 0;
+    const tickW = isMajor ? 14 : 7;
+    html += `<line x1="100" y1="${y}" x2="${100 - tickW}" y2="${y}" stroke="#334155" stroke-width="${isMajor ? 1.5 : 1}" />`;
+    if (isMajor) {
+      html += `<text x="76" y="${y + 4}" font-size="10" fill="#334155">${cm}</text>`;
+    }
+  }
+  rulerGroupEl.innerHTML = html;
+}
+
+function getTotalMass() {
+  return springState.weights.reduce((sum, w) => sum + w, 0);
+}
+
+function updateSpringPhysics() {
+  const preset = SPRING_PRESETS[springState.presetKey];
+  const mass = getTotalMass();
+
+  // 虎克定律計算彈性伸長
+  let elasticExt = mass / preset.k;
+
+  // 若超過彈性限度，產生額外塑性變形（彈性疲乏）
+  if (mass > preset.elasticLimit) {
+    const overload = mass - preset.elasticLimit;
+    const plasticGain = (overload / preset.k) * 0.45;
+    if (plasticGain > springState.permanentDeform) {
+      springState.permanentDeform = Number(plasticGain.toFixed(2));
+    }
+    // 超過限度時伸長會比線性更大
+    elasticExt += (overload / preset.k) * 0.35;
+  }
+
+  const totalLen = Math.min(32, preset.baseLength + springState.permanentDeform + elasticExt);
+  springState.targetLen = totalLen;
+
+  // 更新數據面板
+  const totalExt = totalLen - preset.baseLength;
+  currentMassEl.textContent = `${mass} gw`;
+  currentLengthEl.textContent = `${totalLen.toFixed(1)} cm`;
+  currentExtensionEl.textContent = `${totalExt.toFixed(1)} cm`;
+  permanentDeformEl.textContent = `${springState.permanentDeform.toFixed(1)} cm`;
+
+  // 更新狀態橫幅
+  if (mass > preset.elasticLimit) {
+    fatigueBannerEl.className = 'status-banner fatigue';
+    fatigueBannerEl.textContent = `警告：已超過彈性限度 (${preset.elasticLimit} gw)！彈簧發生「彈性疲乏」，卸下砝碼後將無法恢復原長。`;
+  } else if (springState.permanentDeform > 0) {
+    fatigueBannerEl.className = 'status-banner warning';
+    fatigueBannerEl.textContent = `彈簧已受損（彈性疲乏）：永久變形 +${springState.permanentDeform.toFixed(1)} cm，請點擊「更換新彈簧」復原。`;
+  } else {
+    fatigueBannerEl.className = 'status-banner normal';
+    fatigueBannerEl.textContent = `彈簧狀態：正常（彈性限度 ${preset.elasticLimit} gw 以內，卸下砝碼可恢復原長）`;
+  }
+}
+
+function renderSpringSvg(lenCm) {
+  const startY = 34;
+  const pxPerCm = 10;
+  const endY = startY + lenCm * pxPerCm;
+  const centerX = 180;
+  const coils = 12;
+  const coilWidth = 22;
+
+  // 繪製鋸齒線圈
+  let d = `M ${centerX} ${startY} L ${centerX} ${startY + 10}`;
+  const coilArea = Math.max(20, endY - startY - 20);
+  const step = coilArea / coils;
+
+  for (let i = 0; i < coils; i++) {
+    const y1 = startY + 10 + i * step + step * 0.25;
+    const y2 = startY + 10 + i * step + step * 0.75;
+    const x1 = centerX - coilWidth;
+    const x2 = centerX + coilWidth;
+    d += ` L ${x1} ${y1} L ${x2} ${y2}`;
+  }
+  d += ` L ${centerX} ${endY - 10} L ${centerX} ${endY}`;
+  springPathEl.setAttribute('d', d);
+
+  // 彈性疲乏時改變彈簧顏色提示
+  springPathEl.setAttribute('stroke', springState.permanentDeform > 0 ? '#dc2626' : '#2563eb');
+
+  // 繪製掛鉤
+  hookPathEl.setAttribute('d', `M ${centerX} ${endY} L ${centerX} ${endY + 14} a 6 6 0 1 1 -8 6`);
+
+  // 繪製砝碼
+  let weightsHtml = '';
+  let currentWeightY = endY + 22;
+  springState.weights.forEach((w) => {
+    const h = w >= 100 ? 22 : w >= 50 ? 18 : 14;
+    const width = w >= 100 ? 46 : w >= 50 ? 38 : 30;
+    const color = w >= 100 ? '#1e293b' : w >= 50 ? '#475569' : '#64748b';
+    weightsHtml += `
+      <rect x="${centerX - width / 2}" y="${currentWeightY}" width="${width}" height="${h}" rx="3" fill="${color}" stroke="#0f172a" stroke-width="1" />
+      <text x="${centerX}" y="${currentWeightY + h / 2 + 4}" text-anchor="middle" font-size="10" fill="#ffffff" font-weight="700">${w}g</text>
+    `;
+    currentWeightY += h + 2;
+  });
+  weightsGroupEl.innerHTML = weightsHtml;
+
+  // 指標線
+  pointerLineEl.setAttribute('y1', endY);
+  pointerLineEl.setAttribute('y2', endY);
+  pointerTextEl.setAttribute('y', endY + 4);
+  pointerTextEl.textContent = `${lenCm.toFixed(1)} cm`;
+}
+
+function renderChart() {
+  const ctx = springChartEl.getContext('2d');
+  const w = springChartEl.width;
+  const h = springChartEl.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const padL = 44;
+  const padR = 16;
+  const padT = 16;
+  const padB = 30;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+
+  // 座標軸
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(padL, padT);
+  ctx.lineTo(padL, h - padB);
+  ctx.lineTo(w - padR, h - padB);
+  ctx.stroke();
+
+  ctx.fillStyle = '#64748b';
+  ctx.font = '11px sans-serif';
+  ctx.fillText('伸長量(cm)', 4, padT + 10);
+  ctx.fillText('掛重(gw)', w - 58, h - 8);
+
+  if (springState.records.length === 0) return;
+
+  const maxMass = Math.max(200, ...springState.records.map((r) => r.mass));
+  const maxExt = Math.max(10, ...springState.records.map((r) => r.ext));
+
+  const sorted = [...springState.records].sort((a, b) => a.mass - b.mass);
+
+  ctx.strokeStyle = '#2563eb';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  sorted.forEach((pt, idx) => {
+    const x = padL + (pt.mass / maxMass) * plotW;
+    const y = h - padB - (pt.ext / maxExt) * plotH;
+    if (idx === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  sorted.forEach((pt) => {
+    const x = padL + (pt.mass / maxMass) * plotW;
+    const y = h - padB - (pt.ext / maxExt) * plotH;
+    ctx.fillStyle = pt.fatigued ? '#dc2626' : '#2563eb';
+    ctx.beginPath();
+    ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+function renderTable() {
+  if (springState.records.length === 0) {
+    springTableBodyEl.innerHTML = '<tr class="empty-row"><td colspan="5">尚無紀錄，請掛上砝碼後點擊「記錄目前數據」</td></tr>';
+    return;
+  }
+  springTableBodyEl.innerHTML = springState.records
+    .map(
+      (r, idx) => `
+      <tr>
+        <td>${idx + 1}</td>
+        <td>${r.mass}</td>
+        <td>${r.length.toFixed(1)}</td>
+        <td>${r.ext.toFixed(1)}</td>
+        <td style="color:${r.fatigued ? '#dc2626' : '#16a34a'};font-weight:600">${r.fatigued ? '彈性疲乏' : '正常'}</td>
+      </tr>`
+    )
+    .join('');
+}
+
+// 綁定實驗一按鈕
+document.querySelectorAll('.weight-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (springState.weights.length >= 8) return;
+    springState.weights.push(Number(btn.dataset.weight));
+    updateSpringPhysics();
+  });
+});
+
+document.getElementById('removeLastWeight').addEventListener('click', () => {
+  springState.weights.pop();
+  updateSpringPhysics();
+});
+
+document.getElementById('clearWeights').addEventListener('click', () => {
+  springState.weights = [];
+  updateSpringPhysics();
+});
+
+document.getElementById('resetSpring').addEventListener('click', () => {
+  springState.weights = [];
+  springState.permanentDeform = 0;
+  springState.records = [];
+  updateSpringPhysics();
+  renderTable();
+  renderChart();
+});
+
+springPresetEl.addEventListener('change', (e) => {
+  springState.presetKey = e.target.value;
+  springState.weights = [];
+  springState.permanentDeform = 0;
+  springState.records = [];
+  updateSpringPhysics();
+  renderTable();
+  renderChart();
+});
+
+document.getElementById('recordPointBtn').addEventListener('click', () => {
+  const preset = SPRING_PRESETS[springState.presetKey];
+  const mass = getTotalMass();
+  const len = springState.targetLen;
+  const ext = len - preset.baseLength;
+  springState.records.push({
+    mass,
+    length: len,
+    ext,
+    fatigued: mass > preset.elasticLimit || springState.permanentDeform > 0,
+  });
+  renderTable();
+  renderChart();
+});
+
+// ==========================================
+// 實驗二：相反的力拔河實驗
+// ==========================================
+const tugState = {
+  leftForce: 0,
+  rightForce: 0,
+  cartX: 380,       // 中心為 380，範圍 120 ~ 640
+  velocity: 0,
+  running: false,
+};
+
+const leftForceTextEl = document.getElementById('leftForceText');
+const rightForceTextEl = document.getElementById('rightForceText');
+const leftForceBadgeEl = document.getElementById('leftForceBadge');
+const rightForceBadgeEl = document.getElementById('rightForceBadge');
+const leftForceSliderEl = document.getElementById('leftForceSlider');
+const rightForceSliderEl = document.getElementById('rightForceSlider');
+const balancePromptEl = document.getElementById('balancePrompt');
+const tugCartEl = document.getElementById('tugCart');
+const leftArrowLineEl = document.getElementById('leftArrowLine');
+const leftArrowHeadEl = document.getElementById('leftArrowHead');
+const rightArrowLineEl = document.getElementById('rightArrowLine');
+const rightArrowHeadEl = document.getElementById('rightArrowHead');
+const tugStartBtn = document.getElementById('tugStartBtn');
+
+function updateTugUI() {
+  const { leftForce, rightForce } = tugState;
+  leftForceTextEl.textContent = `${leftForce} gw`;
+  rightForceTextEl.textContent = `${rightForce} gw`;
+  leftForceBadgeEl.textContent = `${leftForce} gw`;
+  rightForceBadgeEl.textContent = `${rightForce} gw`;
+  leftForceSliderEl.value = leftForce;
+  rightForceSliderEl.value = rightForce;
+
+  const diff = Math.abs(leftForce - rightForce);
+  if (diff === 0) {
+    balancePromptEl.className = 'balance-prompt balanced';
+    balancePromptEl.textContent = `兩力平衡！左側 (${leftForce} gw) = 右側 (${rightForce} gw)，合力為 0 gw，小車保持靜止。`;
+  } else if (leftForce > rightForce) {
+    balancePromptEl.className = 'balance-prompt unbalanced';
+    balancePromptEl.textContent = `左側力量較大（合力向左 ${diff} gw）—— 右側還需要再加上 ${diff} gw 才會平衡！`;
+  } else {
+    balancePromptEl.className = 'balance-prompt unbalanced';
+    balancePromptEl.textContent = `右側力量較大（合力向右 ${diff} gw）—— 左側還需要再加上 ${diff} gw 才會平衡！`;
+  }
+
+  renderTugArrows();
+}
+
+function renderTugArrows() {
+  const cx = tugState.cartX;
+  const leftLen = Math.min(140, (tugState.leftForce / 500) * 140);
+  const rightLen = Math.min(140, (tugState.rightForce / 500) * 140);
+
+  if (leftLen > 0) {
+    const x1 = cx - 45;
+    const x2 = x1 - leftLen;
+    leftArrowLineEl.setAttribute('x1', x1);
+    leftArrowLineEl.setAttribute('x2', x2);
+    leftArrowHeadEl.setAttribute('points', `${x2},95 ${x2 - 16},105 ${x2},115`);
+    leftArrowLineEl.style.display = 'inline';
+    leftArrowHeadEl.style.display = 'inline';
+  } else {
+    leftArrowLineEl.style.display = 'none';
+    leftArrowHeadEl.style.display = 'none';
+  }
+
+  if (rightLen > 0) {
+    const x1 = cx + 45;
+    const x2 = x1 + rightLen;
+    rightArrowLineEl.setAttribute('x1', x1);
+    rightArrowLineEl.setAttribute('x2', x2);
+    rightArrowHeadEl.setAttribute('points', `${x2},95 ${x2 + 16},105 ${x2},115`);
+    rightArrowLineEl.style.display = 'inline';
+    rightArrowHeadEl.style.display = 'inline';
+  } else {
+    rightArrowLineEl.style.display = 'none';
+    rightArrowHeadEl.style.display = 'none';
+  }
+
+  tugCartEl.setAttribute('transform', `translate(${cx}, 105)`);
+}
+
+document.querySelectorAll('[data-side]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const side = btn.dataset.side;
+    const delta = Number(btn.dataset.delta);
+    if (side === 'left') {
+      tugState.leftForce = Math.max(0, Math.min(500, tugState.leftForce + delta));
+    } else {
+      tugState.rightForce = Math.max(0, Math.min(500, tugState.rightForce + delta));
+    }
+    updateTugUI();
+  });
+});
+
+leftForceSliderEl.addEventListener('input', (e) => {
+  tugState.leftForce = Number(e.target.value);
+  updateTugUI();
+});
+
+rightForceSliderEl.addEventListener('input', (e) => {
+  tugState.rightForce = Number(e.target.value);
+  updateTugUI();
+});
+
+tugStartBtn.addEventListener('click', () => {
+  tugState.running = !tugState.running;
+  tugStartBtn.textContent = tugState.running ? '暫停拔河' : '開始拔河（釋放）';
+});
+
+document.getElementById('tugResetBtn').addEventListener('click', () => {
+  tugState.running = false;
+  tugState.cartX = 380;
+  tugState.velocity = 0;
+  tugState.leftForce = 0;
+  tugState.rightForce = 0;
+  tugStartBtn.textContent = '開始拔河（釋放）';
+  updateTugUI();
+});
+
+// ==========================================
+// 動畫迴圈
+// ==========================================
+function animate() {
+  // 實驗一平滑動畫
+  const diff = springState.targetLen - springState.currentDisplayLen;
+  if (Math.abs(diff) > 0.01) {
+    springState.currentDisplayLen += diff * 0.18;
+    renderSpringSvg(springState.currentDisplayLen);
+  }
+
+  // 實驗二拔河運動
+  if (tugState.running) {
+    const netForce = tugState.rightForce - tugState.leftForce;
+    tugState.velocity = (tugState.velocity + netForce * 0.004) * 0.92;
+    tugState.cartX = Math.max(120, Math.min(640, tugState.cartX + tugState.velocity));
+    if (tugState.cartX === 120 || tugState.cartX === 640) {
+      tugState.velocity = 0;
+    }
+    renderTugArrows();
+  }
+
+  requestAnimationFrame(animate);
+}
+
+// 初始化
+initRuler();
+updateSpringPhysics();
+renderSpringSvg(springState.currentDisplayLen);
+renderChart();
+updateTugUI();
+requestAnimationFrame(animate);
