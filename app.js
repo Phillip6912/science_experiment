@@ -459,19 +459,14 @@ const tugState = {
   running: false,
 };
 
-const leftDropZoneEl = document.getElementById('leftDropZone');
-const rightDropZoneEl = document.getElementById('rightDropZone');
-const leftBasketEl = document.getElementById('leftBasket');
-const rightBasketEl = document.getElementById('rightBasket');
+const tugArenaEl = document.querySelector('.tug-arena');
+const leftDropOverlayEl = document.getElementById('leftDropOverlay');
+const rightDropOverlayEl = document.getElementById('rightDropOverlay');
 const leftAnimalsSvgEl = document.getElementById('leftAnimalsSvg');
 const rightAnimalsSvgEl = document.getElementById('rightAnimalsSvg');
 
 const leftForceTextEl = document.getElementById('leftForceText');
 const rightForceTextEl = document.getElementById('rightForceText');
-const leftForceBadgeEl = document.getElementById('leftForceBadge');
-const rightForceBadgeEl = document.getElementById('rightForceBadge');
-const leftForceSliderEl = document.getElementById('leftForceSlider');
-const rightForceSliderEl = document.getElementById('rightForceSlider');
 const balancePromptEl = document.getElementById('balancePrompt');
 const tugCartEl = document.getElementById('tugCart');
 const leftArrowLineEl = document.getElementById('leftArrowLine');
@@ -484,10 +479,6 @@ function updateTugUI() {
   const { leftForce, rightForce } = tugState;
   leftForceTextEl.textContent = `${leftForce} gw`;
   rightForceTextEl.textContent = `${rightForce} gw`;
-  leftForceBadgeEl.textContent = `${leftForce} gw`;
-  rightForceBadgeEl.textContent = `${rightForce} gw`;
-  leftForceSliderEl.value = leftForce;
-  rightForceSliderEl.value = rightForce;
 
   const diff = Math.abs(leftForce - rightForce);
   if (diff === 0) {
@@ -506,28 +497,39 @@ function updateTugUI() {
 }
 
 function renderTugBaskets() {
-  const renderList = (list, side) => {
-    if (list.length === 0) {
-      return '<span class="basket-placeholder">把動物拖到這裡</span>';
-    }
-    return list
-      .map(
-        (item, idx) =>
-          `<span class="basket-chip" data-side="${side}" data-index="${idx}" title="點擊拿掉 ${item.name}">${item.emoji} ${item.weight}g ✕</span>`
-      )
-      .join('');
-  };
-  leftBasketEl.innerHTML = renderList(tugState.leftWeights, 'left');
-  rightBasketEl.innerHTML = renderList(tugState.rightWeights, 'right');
-
-  // 在拔河繩兩側繪製動物圖示
+  // 在拔河繩兩側繪製 3D 立體動物（左側面向左，右側水平翻轉面向右）
   leftAnimalsSvgEl.innerHTML = tugState.leftWeights
     .slice(0, 6)
-    .map((item, idx) => `<text x="${-70 - idx * 34}" y="-12" text-anchor="middle" font-size="24">${item.emoji}</text>`)
+    .map((item, idx) => {
+      const x = -65 - idx * 36;
+      return `
+        <g class="rope-animal" data-side="left" data-index="${idx}" transform="translate(${x}, 0)" style="cursor:pointer;">
+          <title>點擊移除 ${item.name} (${item.weight} gw)</title>
+          <ellipse cx="0" cy="42" rx="14" ry="4" fill="#0f172a" fill-opacity="0.22" />
+          <g transform="rotate(-6)" filter="url(#animal3dShadow)">
+            <text x="0" y="28" text-anchor="middle" font-size="30">${item.emoji}</text>
+          </g>
+          <text x="0" y="-12" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">${item.weight}g</text>
+        </g>
+      `;
+    })
     .join('');
+
   rightAnimalsSvgEl.innerHTML = tugState.rightWeights
     .slice(0, 6)
-    .map((item, idx) => `<text x="${70 + idx * 34}" y="-12" text-anchor="middle" font-size="24">${item.emoji}</text>`)
+    .map((item, idx) => {
+      const x = 65 + idx * 36;
+      return `
+        <g class="rope-animal" data-side="right" data-index="${idx}" transform="translate(${x}, 0)" style="cursor:pointer;">
+          <title>點擊移除 ${item.name} (${item.weight} gw)</title>
+          <ellipse cx="0" cy="42" rx="14" ry="4" fill="#0f172a" fill-opacity="0.22" />
+          <g transform="scale(-1, 1) rotate(-6)" filter="url(#animal3dShadow)">
+            <text x="0" y="28" text-anchor="middle" font-size="30">${item.emoji}</text>
+          </g>
+          <text x="0" y="-12" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">${item.weight}g</text>
+        </g>
+      `;
+    })
     .join('');
 }
 
@@ -544,13 +546,13 @@ function addTugWeight(side, animal) {
   updateTugUI();
 }
 
-// 點擊籃子裡的動物直接拿掉
-[leftBasketEl, rightBasketEl].forEach((basket) => {
-  basket.addEventListener('click', (e) => {
-    const chip = e.target.closest('.basket-chip');
-    if (!chip) return;
-    const side = chip.dataset.side;
-    const idx = Number(chip.dataset.index);
+// 點擊拔河繩上的動物直接移除
+[leftAnimalsSvgEl, rightAnimalsSvgEl].forEach((groupEl) => {
+  groupEl.addEventListener('click', (e) => {
+    const target = e.target.closest('.rope-animal');
+    if (!target) return;
+    const side = target.dataset.side;
+    const idx = Number(target.dataset.index);
     if (side === 'left') {
       const removed = tugState.leftWeights.splice(idx, 1)[0];
       tugState.leftForce = Math.max(0, tugState.leftForce - (removed ? removed.weight : 0));
@@ -562,7 +564,7 @@ function addTugWeight(side, animal) {
   });
 });
 
-// 拔河動物選手區拖曳到左/右隊伍
+// 拔河動物選手區直接拖曳到拔河繩左/右半邊
 document.querySelectorAll('.tug-draggable').forEach((el) => {
   el.addEventListener('pointerdown', (e) => {
     e.preventDefault();
@@ -577,30 +579,31 @@ document.querySelectorAll('.tug-draggable').forEach((el) => {
     ghost.style.top = `${e.clientY}px`;
     document.body.appendChild(ghost);
 
-    const checkZone = (x, y, zoneEl) => {
-      const r = zoneEl.getBoundingClientRect();
-      return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+    const getDropSide = (x, y) => {
+      const r = tugArenaEl.getBoundingClientRect();
+      if (x < r.left || x > r.right || y < r.top || y > r.bottom) return null;
+      return x < r.left + r.width / 2 ? 'left' : 'right';
     };
 
     const onMove = (moveEvent) => {
       ghost.style.left = `${moveEvent.clientX}px`;
       ghost.style.top = `${moveEvent.clientY}px`;
-      leftDropZoneEl.classList.toggle('drop-active', checkZone(moveEvent.clientX, moveEvent.clientY, leftDropZoneEl));
-      rightDropZoneEl.classList.toggle('drop-active', checkZone(moveEvent.clientX, moveEvent.clientY, rightDropZoneEl));
+      const side = getDropSide(moveEvent.clientX, moveEvent.clientY);
+      leftDropOverlayEl.setAttribute('fill-opacity', side === 'left' ? '0.12' : '0');
+      rightDropOverlayEl.setAttribute('fill-opacity', side === 'right' ? '0.12' : '0');
     };
 
     const onUp = (upEvent) => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
-      leftDropZoneEl.classList.remove('drop-active');
-      rightDropZoneEl.classList.remove('drop-active');
+      leftDropOverlayEl.setAttribute('fill-opacity', '0');
+      rightDropOverlayEl.setAttribute('fill-opacity', '0');
       ghost.remove();
 
-      if (checkZone(upEvent.clientX, upEvent.clientY, leftDropZoneEl)) {
-        addTugWeight('left', animal);
-      } else if (checkZone(upEvent.clientX, upEvent.clientY, rightDropZoneEl)) {
-        addTugWeight('right', animal);
+      const side = getDropSide(upEvent.clientX, upEvent.clientY);
+      if (side) {
+        addTugWeight(side, animal);
       }
     };
 
@@ -643,29 +646,6 @@ function renderTugArrows() {
 
   tugCartEl.setAttribute('transform', `translate(${cx}, 105)`);
 }
-
-document.querySelectorAll('[data-side]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const side = btn.dataset.side;
-    const delta = Number(btn.dataset.delta);
-    if (side === 'left') {
-      tugState.leftForce = Math.max(0, Math.min(500, tugState.leftForce + delta));
-    } else {
-      tugState.rightForce = Math.max(0, Math.min(500, tugState.rightForce + delta));
-    }
-    updateTugUI();
-  });
-});
-
-leftForceSliderEl.addEventListener('input', (e) => {
-  tugState.leftForce = Number(e.target.value);
-  updateTugUI();
-});
-
-rightForceSliderEl.addEventListener('input', (e) => {
-  tugState.rightForce = Number(e.target.value);
-  updateTugUI();
-});
 
 tugStartBtn.addEventListener('click', () => {
   tugState.running = !tugState.running;

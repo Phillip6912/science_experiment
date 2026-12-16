@@ -190,6 +190,14 @@
           <div class="arena-label right-label">右側拉力：<strong id="rightForceText">0 gw</strong></div>
 
           <svg id="tugSvg" viewBox="0 0 760 210" class="tug-svg" aria-label="拔河實驗示意圖">
+            <defs>
+              <filter id="animal3dShadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="2" dy="4" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.35" />
+              </filter>
+            </defs>
+            <!-- 左右拖曳感應高亮區 -->
+            <rect id="leftDropOverlay" x="10" y="10" width="365" height="190" rx="10" fill="#3b82f6" fill-opacity="0" />
+            <rect id="rightDropOverlay" x="385" y="10" width="365" height="190" rx="10" fill="#ef4444" fill-opacity="0" />
             <!-- 地面與中心紅線 -->
             <line x1="40" y1="155" x2="720" y2="155" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round" />
             <line x1="380" y1="26" x2="380" y2="180" stroke="#ef4444" stroke-dasharray="6 4" stroke-width="3" />
@@ -247,43 +255,6 @@
               <span class="animal-emoji">🐘</span>
               <span class="animal-name">大象 200 gw</span>
             </div>
-          </div>
-        </div>
-
-        <!-- 左右施力控制區 -->
-        <div class="tug-sides-grid">
-          <div class="side-panel left-side" id="leftDropZone">
-            <div class="side-header">
-              <h3>左側隊伍（向左拉）</h3>
-              <span id="leftForceBadge" class="force-badge blue">0 gw</span>
-            </div>
-            <div id="leftBasket" class="basket-weights" data-side="left">
-              <span class="basket-placeholder">把動物拖到這裡</span>
-            </div>
-            <div class="force-adjust">
-              <button class="btn btn-sm" data-side="left" data-delta="-50">-50</button>
-              <button class="btn btn-sm" data-side="left" data-delta="-10">-10</button>
-              <button class="btn btn-sm" data-side="left" data-delta="10">+10</button>
-              <button class="btn btn-sm" data-side="left" data-delta="50">+50</button>
-            </div>
-            <input id="leftForceSlider" type="range" min="0" max="500" step="10" value="0" />
-          </div>
-
-          <div class="side-panel right-side" id="rightDropZone">
-            <div class="side-header">
-              <h3>右側隊伍（向右拉）</h3>
-              <span id="rightForceBadge" class="force-badge red">0 gw</span>
-            </div>
-            <div id="rightBasket" class="basket-weights" data-side="right">
-              <span class="basket-placeholder">把動物拖到這裡</span>
-            </div>
-            <div class="force-adjust">
-              <button class="btn btn-sm" data-side="right" data-delta="-50">-50</button>
-              <button class="btn btn-sm" data-side="right" data-delta="-10">-10</button>
-              <button class="btn btn-sm" data-side="right" data-delta="10">+10</button>
-              <button class="btn btn-sm" data-side="right" data-delta="50">+50</button>
-            </div>
-            <input id="rightForceSlider" type="range" min="0" max="500" step="10" value="0" />
           </div>
         </div>
       </div>
