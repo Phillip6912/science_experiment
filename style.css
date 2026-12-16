@@ -550,6 +550,27 @@ body {
   opacity: 0.78;
 }
 
+.animal-card {
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 8px 12px;
+  min-width: 82px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.animal-emoji {
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.animal-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+  margin-top: 2px;
+}
+
 .force-adjust {
   display: flex;
   align-items: center;

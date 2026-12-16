@@ -190,53 +190,62 @@
           <div class="arena-label right-label">右側拉力：<strong id="rightForceText">0 gw</strong></div>
 
           <svg id="tugSvg" viewBox="0 0 760 210" class="tug-svg" aria-label="拔河實驗示意圖">
-            <!-- 軌道與中心線 -->
-            <rect x="60" y="140" width="640" height="10" rx="5" fill="#cbd5e1" />
-            <line x1="380" y1="30" x2="380" y2="175" stroke="#94a3b8" stroke-dasharray="5 5" stroke-width="2" />
-            <text x="380" y="22" text-anchor="middle" font-size="12" fill="#64748b">平衡中心點</text>
+            <!-- 地面與中心紅線 -->
+            <line x1="40" y1="155" x2="720" y2="155" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round" />
+            <line x1="380" y1="26" x2="380" y2="180" stroke="#ef4444" stroke-dasharray="6 4" stroke-width="3" />
+            <text x="380" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">中心紅線</text>
 
             <!-- 左側箭頭 -->
             <g id="leftArrowGroup">
-              <line id="leftArrowLine" x1="330" y1="105" x2="250" y2="105" stroke="#2563eb" stroke-width="6" stroke-linecap="round" />
-              <polygon id="leftArrowHead" points="250,95 232,105 250,115" fill="#2563eb" />
+              <line id="leftArrowLine" x1="330" y1="95" x2="250" y2="95" stroke="#2563eb" stroke-width="6" stroke-linecap="round" />
+              <polygon id="leftArrowHead" points="250,85 232,95 250,105" fill="#2563eb" />
             </g>
 
             <!-- 右側箭頭 -->
             <g id="rightArrowGroup">
-              <line id="rightArrowLine" x1="430" y1="105" x2="510" y2="105" stroke="#dc2626" stroke-width="6" stroke-linecap="round" />
-              <polygon id="rightArrowHead" points="510,95 528,105 510,115" fill="#dc2626" />
+              <line id="rightArrowLine" x1="430" y1="95" x2="510" y2="95" stroke="#dc2626" stroke-width="6" stroke-linecap="round" />
+              <polygon id="rightArrowHead" points="510,85 528,95 510,105" fill="#dc2626" />
             </g>
 
-            <!-- 拔河小車 / 繩結 -->
+            <!-- 拔河繩與中央白布 -->
             <g id="tugCart" transform="translate(380, 105)">
-              <line x1="-220" y1="0" x2="220" y2="0" stroke="#78350f" stroke-width="4" />
-              <rect x="-34" y="-22" width="68" height="44" rx="8" fill="#0f172a" />
-              <circle cx="-18" cy="28" r="8" fill="#475569" />
-              <circle cx="18" cy="28" r="8" fill="#475569" />
-              <circle cx="0" cy="0" r="7" fill="#facc15" />
+              <!-- 麻繩 -->
+              <line x1="-250" y1="0" x2="250" y2="0" stroke="#b45309" stroke-width="7" stroke-linecap="round" />
+              <line x1="-250" y1="0" x2="250" y2="0" stroke="#d97706" stroke-width="3" stroke-dasharray="8 6" />
+              <!-- 綁在繩子正中央的白布 -->
+              <rect x="-8" y="-12" width="16" height="22" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="2" />
+              <path d="M -4 10 L -10 38 L -2 34 L 0 10 Z" fill="#ffffff" stroke="#64748b" stroke-width="1.5" />
+              <path d="M 4 10 L 10 38 L 2 34 L 0 10 Z" fill="#ffffff" stroke="#64748b" stroke-width="1.5" />
+              <!-- 兩側動物顯示區 -->
+              <g id="leftAnimalsSvg"></g>
+              <g id="rightAnimalsSvg"></g>
             </g>
           </svg>
         </div>
 
-        <!-- 拔河共用砝碼盤 -->
+        <!-- 拔河動物選手區 -->
         <div class="tug-tray-box">
-          <div class="tug-tray-title">拔河砝碼盤（抓起來放到左邊或右邊的籃子裡！）</div>
+          <div class="tug-tray-title">動物選手區（抓起動物放到拔河繩左邊或右邊！註：動物僅代表力的大小，非真實動物力氣）</div>
           <div class="weight-tray tug-weight-tray">
-            <div class="draggable-weight tug-draggable w10" data-weight="10" title="拖曳到左邊或右邊籃子">
-              <span class="w-hook"></span>
-              <span class="w-body">10g</span>
+            <div class="draggable-weight tug-draggable animal-card" data-weight="10" data-emoji="🐭" data-name="老鼠" title="拖曳老鼠 (10 gw) 到左邊或右邊">
+              <span class="animal-emoji">🐭</span>
+              <span class="animal-name">老鼠 10 gw</span>
             </div>
-            <div class="draggable-weight tug-draggable w20" data-weight="20" title="拖曳到左邊或右邊籃子">
-              <span class="w-hook"></span>
-              <span class="w-body">20g</span>
+            <div class="draggable-weight tug-draggable animal-card" data-weight="20" data-emoji="🐱" data-name="貓" title="拖曳貓 (20 gw) 到左邊或右邊">
+              <span class="animal-emoji">🐱</span>
+              <span class="animal-name">貓 20 gw</span>
             </div>
-            <div class="draggable-weight tug-draggable w50" data-weight="50" title="拖曳到左邊或右邊籃子">
-              <span class="w-hook"></span>
-              <span class="w-body">50g</span>
+            <div class="draggable-weight tug-draggable animal-card" data-weight="50" data-emoji="🐶" data-name="狗" title="拖曳狗 (50 gw) 到左邊或右邊">
+              <span class="animal-emoji">🐶</span>
+              <span class="animal-name">狗 50 gw</span>
             </div>
-            <div class="draggable-weight tug-draggable w100" data-weight="100" title="拖曳到左邊或右邊籃子">
-              <span class="w-hook"></span>
-              <span class="w-body">100g</span>
+            <div class="draggable-weight tug-draggable animal-card" data-weight="100" data-emoji="🐴" data-name="馬" title="拖曳馬 (100 gw) 到左邊或右邊">
+              <span class="animal-emoji">🐴</span>
+              <span class="animal-name">馬 100 gw</span>
+            </div>
+            <div class="draggable-weight tug-draggable animal-card" data-weight="200" data-emoji="🐘" data-name="大象" title="拖曳大象 (200 gw) 到左邊或右邊">
+              <span class="animal-emoji">🐘</span>
+              <span class="animal-name">大象 200 gw</span>
             </div>
           </div>
         </div>
@@ -245,11 +254,11 @@
         <div class="tug-sides-grid">
           <div class="side-panel left-side" id="leftDropZone">
             <div class="side-header">
-              <h3>左側籃子（向左拉）</h3>
+              <h3>左側隊伍（向左拉）</h3>
               <span id="leftForceBadge" class="force-badge blue">0 gw</span>
             </div>
             <div id="leftBasket" class="basket-weights" data-side="left">
-              <span class="basket-placeholder">把砝碼拖到這裡</span>
+              <span class="basket-placeholder">把動物拖到這裡</span>
             </div>
             <div class="force-adjust">
               <button class="btn btn-sm" data-side="left" data-delta="-50">-50</button>
@@ -262,11 +271,11 @@
 
           <div class="side-panel right-side" id="rightDropZone">
             <div class="side-header">
-              <h3>右側籃子（向右拉）</h3>
+              <h3>右側隊伍（向右拉）</h3>
               <span id="rightForceBadge" class="force-badge red">0 gw</span>
             </div>
             <div id="rightBasket" class="basket-weights" data-side="right">
-              <span class="basket-placeholder">把砝碼拖到這裡</span>
+              <span class="basket-placeholder">把動物拖到這裡</span>
             </div>
             <div class="force-adjust">
               <button class="btn btn-sm" data-side="right" data-delta="-50">-50</button>

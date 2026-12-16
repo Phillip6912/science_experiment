@@ -463,6 +463,8 @@ const leftDropZoneEl = document.getElementById('leftDropZone');
 const rightDropZoneEl = document.getElementById('rightDropZone');
 const leftBasketEl = document.getElementById('leftBasket');
 const rightBasketEl = document.getElementById('rightBasket');
+const leftAnimalsSvgEl = document.getElementById('leftAnimalsSvg');
+const rightAnimalsSvgEl = document.getElementById('rightAnimalsSvg');
 
 const leftForceTextEl = document.getElementById('leftForceText');
 const rightForceTextEl = document.getElementById('rightForceText');
@@ -490,7 +492,7 @@ function updateTugUI() {
   const diff = Math.abs(leftForce - rightForce);
   if (diff === 0) {
     balancePromptEl.className = 'balance-prompt balanced';
-    balancePromptEl.textContent = `兩力平衡！左側 (${leftForce} gw) = 右側 (${rightForce} gw)，合力為 0 gw，小車保持靜止。`;
+    balancePromptEl.textContent = `兩力平衡！左側 (${leftForce} gw) = 右側 (${rightForce} gw)，合力為 0 gw，白布停在中心紅線上保持靜止。`;
   } else if (leftForce > rightForce) {
     balancePromptEl.className = 'balance-prompt unbalanced';
     balancePromptEl.textContent = `左側力量較大（合力向左 ${diff} gw）—— 右側還需要再加上 ${diff} gw 才會平衡！`;
@@ -506,33 +508,43 @@ function updateTugUI() {
 function renderTugBaskets() {
   const renderList = (list, side) => {
     if (list.length === 0) {
-      return '<span class="basket-placeholder">把砝碼拖到這裡</span>';
+      return '<span class="basket-placeholder">把動物拖到這裡</span>';
     }
     return list
       .map(
-        (w, idx) =>
-          `<span class="basket-chip" data-side="${side}" data-index="${idx}" title="點擊拿掉 ${w}g">${w}g ✕</span>`
+        (item, idx) =>
+          `<span class="basket-chip" data-side="${side}" data-index="${idx}" title="點擊拿掉 ${item.name}">${item.emoji} ${item.weight}g ✕</span>`
       )
       .join('');
   };
   leftBasketEl.innerHTML = renderList(tugState.leftWeights, 'left');
   rightBasketEl.innerHTML = renderList(tugState.rightWeights, 'right');
+
+  // 在拔河繩兩側繪製動物圖示
+  leftAnimalsSvgEl.innerHTML = tugState.leftWeights
+    .slice(0, 6)
+    .map((item, idx) => `<text x="${-70 - idx * 34}" y="-12" text-anchor="middle" font-size="24">${item.emoji}</text>`)
+    .join('');
+  rightAnimalsSvgEl.innerHTML = tugState.rightWeights
+    .slice(0, 6)
+    .map((item, idx) => `<text x="${70 + idx * 34}" y="-12" text-anchor="middle" font-size="24">${item.emoji}</text>`)
+    .join('');
 }
 
-function addTugWeight(side, weightValue) {
+function addTugWeight(side, animal) {
   if (side === 'left') {
-    if (tugState.leftForce + weightValue > 500) return;
-    tugState.leftWeights.push(weightValue);
-    tugState.leftForce = Math.min(500, tugState.leftForce + weightValue);
+    if (tugState.leftForce + animal.weight > 500) return;
+    tugState.leftWeights.push(animal);
+    tugState.leftForce = Math.min(500, tugState.leftForce + animal.weight);
   } else {
-    if (tugState.rightForce + weightValue > 500) return;
-    tugState.rightWeights.push(weightValue);
-    tugState.rightForce = Math.min(500, tugState.rightForce + weightValue);
+    if (tugState.rightForce + animal.weight > 500) return;
+    tugState.rightWeights.push(animal);
+    tugState.rightForce = Math.min(500, tugState.rightForce + animal.weight);
   }
   updateTugUI();
 }
 
-// 點擊籃子裡的砝碼直接拿掉
+// 點擊籃子裡的動物直接拿掉
 [leftBasketEl, rightBasketEl].forEach((basket) => {
   basket.addEventListener('click', (e) => {
     const chip = e.target.closest('.basket-chip');
@@ -540,21 +552,25 @@ function addTugWeight(side, weightValue) {
     const side = chip.dataset.side;
     const idx = Number(chip.dataset.index);
     if (side === 'left') {
-      const removed = tugState.leftWeights.splice(idx, 1)[0] || 0;
-      tugState.leftForce = Math.max(0, tugState.leftForce - removed);
+      const removed = tugState.leftWeights.splice(idx, 1)[0];
+      tugState.leftForce = Math.max(0, tugState.leftForce - (removed ? removed.weight : 0));
     } else {
-      const removed = tugState.rightWeights.splice(idx, 1)[0] || 0;
-      tugState.rightForce = Math.max(0, tugState.rightForce - removed);
+      const removed = tugState.rightWeights.splice(idx, 1)[0];
+      tugState.rightForce = Math.max(0, tugState.rightForce - (removed ? removed.weight : 0));
     }
     updateTugUI();
   });
 });
 
-// 拔河砝碼盤拖曳到左/右籃子
+// 拔河動物選手區拖曳到左/右隊伍
 document.querySelectorAll('.tug-draggable').forEach((el) => {
   el.addEventListener('pointerdown', (e) => {
     e.preventDefault();
-    const weightValue = Number(el.dataset.weight);
+    const animal = {
+      weight: Number(el.dataset.weight),
+      emoji: el.dataset.emoji || '🐾',
+      name: el.dataset.name || '動物',
+    };
     const ghost = el.cloneNode(true);
     ghost.classList.add('drag-ghost');
     ghost.style.left = `${e.clientX}px`;
@@ -582,9 +598,9 @@ document.querySelectorAll('.tug-draggable').forEach((el) => {
       ghost.remove();
 
       if (checkZone(upEvent.clientX, upEvent.clientY, leftDropZoneEl)) {
-        addTugWeight('left', weightValue);
+        addTugWeight('left', animal);
       } else if (checkZone(upEvent.clientX, upEvent.clientY, rightDropZoneEl)) {
-        addTugWeight('right', weightValue);
+        addTugWeight('right', animal);
       }
     };
 
