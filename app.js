@@ -137,16 +137,19 @@ function renderSpringSvg(lenCm) {
   // 繪製掛鉤
   hookPathEl.setAttribute('d', `M ${centerX} ${endY} L ${centerX} ${endY + 14} a 6 6 0 1 1 -8 6`);
 
-  // 繪製砝碼
+  // 繪製砝碼（點擊可直接取下）
   let weightsHtml = '';
   let currentWeightY = endY + 22;
-  springState.weights.forEach((w) => {
+  springState.weights.forEach((w, idx) => {
     const h = w >= 100 ? 22 : w >= 50 ? 18 : 14;
     const width = w >= 100 ? 46 : w >= 50 ? 38 : 30;
     const color = w >= 100 ? '#1e293b' : w >= 50 ? '#475569' : '#64748b';
     weightsHtml += `
-      <rect x="${centerX - width / 2}" y="${currentWeightY}" width="${width}" height="${h}" rx="3" fill="${color}" stroke="#0f172a" stroke-width="1" />
-      <text x="${centerX}" y="${currentWeightY + h / 2 + 4}" text-anchor="middle" font-size="10" fill="#ffffff" font-weight="700">${w}g</text>
+      <g class="placed-weight" data-index="${idx}">
+        <title>點擊取下 ${w}g 砝碼</title>
+        <rect x="${centerX - width / 2}" y="${currentWeightY}" width="${width}" height="${h}" rx="3" fill="${color}" stroke="#0f172a" stroke-width="1" />
+        <text x="${centerX}" y="${currentWeightY + h / 2 + 4}" text-anchor="middle" font-size="10" fill="#ffffff" font-weight="700">${w}g</text>
+      </g>
     `;
     currentWeightY += h + 2;
   });
@@ -242,7 +245,18 @@ function addWeightToSpring(weightValue) {
   updateSpringPhysics();
 }
 
-document.querySelectorAll('.draggable-weight').forEach((el) => {
+// 點擊彈簧上已掛的砝碼直接取下
+weightsGroupEl.addEventListener('click', (e) => {
+  const target = e.target.closest('.placed-weight');
+  if (!target) return;
+  const idx = Number(target.dataset.index);
+  if (!Number.isNaN(idx)) {
+    springState.weights.splice(idx, 1);
+    updateSpringPhysics();
+  }
+});
+
+document.querySelectorAll('#weightTray .draggable-weight').forEach((el) => {
   el.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     const weightValue = Number(el.dataset.weight);
@@ -357,10 +371,17 @@ document.getElementById('recordPointBtn').addEventListener('click', () => {
 const tugState = {
   leftForce: 0,
   rightForce: 0,
+  leftWeights: [],
+  rightWeights: [],
   cartX: 380,       // 中心為 380，範圍 120 ~ 640
   velocity: 0,
   running: false,
 };
+
+const leftDropZoneEl = document.getElementById('leftDropZone');
+const rightDropZoneEl = document.getElementById('rightDropZone');
+const leftBasketEl = document.getElementById('leftBasket');
+const rightBasketEl = document.getElementById('rightBasket');
 
 const leftForceTextEl = document.getElementById('leftForceText');
 const rightForceTextEl = document.getElementById('rightForceText');
@@ -398,7 +419,99 @@ function updateTugUI() {
   }
 
   renderTugArrows();
+  renderTugBaskets();
 }
+
+function renderTugBaskets() {
+  const renderList = (list, side) => {
+    if (list.length === 0) {
+      return '<span class="basket-placeholder">把砝碼拖到這裡</span>';
+    }
+    return list
+      .map(
+        (w, idx) =>
+          `<span class="basket-chip" data-side="${side}" data-index="${idx}" title="點擊拿掉 ${w}g">${w}g ✕</span>`
+      )
+      .join('');
+  };
+  leftBasketEl.innerHTML = renderList(tugState.leftWeights, 'left');
+  rightBasketEl.innerHTML = renderList(tugState.rightWeights, 'right');
+}
+
+function addTugWeight(side, weightValue) {
+  if (side === 'left') {
+    if (tugState.leftForce + weightValue > 500) return;
+    tugState.leftWeights.push(weightValue);
+    tugState.leftForce = Math.min(500, tugState.leftForce + weightValue);
+  } else {
+    if (tugState.rightForce + weightValue > 500) return;
+    tugState.rightWeights.push(weightValue);
+    tugState.rightForce = Math.min(500, tugState.rightForce + weightValue);
+  }
+  updateTugUI();
+}
+
+// 點擊籃子裡的砝碼直接拿掉
+[leftBasketEl, rightBasketEl].forEach((basket) => {
+  basket.addEventListener('click', (e) => {
+    const chip = e.target.closest('.basket-chip');
+    if (!chip) return;
+    const side = chip.dataset.side;
+    const idx = Number(chip.dataset.index);
+    if (side === 'left') {
+      const removed = tugState.leftWeights.splice(idx, 1)[0] || 0;
+      tugState.leftForce = Math.max(0, tugState.leftForce - removed);
+    } else {
+      const removed = tugState.rightWeights.splice(idx, 1)[0] || 0;
+      tugState.rightForce = Math.max(0, tugState.rightForce - removed);
+    }
+    updateTugUI();
+  });
+});
+
+// 拔河砝碼盤拖曳到左/右籃子
+document.querySelectorAll('.tug-draggable').forEach((el) => {
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    const weightValue = Number(el.dataset.weight);
+    const ghost = el.cloneNode(true);
+    ghost.classList.add('drag-ghost');
+    ghost.style.left = `${e.clientX}px`;
+    ghost.style.top = `${e.clientY}px`;
+    document.body.appendChild(ghost);
+
+    const checkZone = (x, y, zoneEl) => {
+      const r = zoneEl.getBoundingClientRect();
+      return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+    };
+
+    const onMove = (moveEvent) => {
+      ghost.style.left = `${moveEvent.clientX}px`;
+      ghost.style.top = `${moveEvent.clientY}px`;
+      leftDropZoneEl.classList.toggle('drop-active', checkZone(moveEvent.clientX, moveEvent.clientY, leftDropZoneEl));
+      rightDropZoneEl.classList.toggle('drop-active', checkZone(moveEvent.clientX, moveEvent.clientY, rightDropZoneEl));
+    };
+
+    const onUp = (upEvent) => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      leftDropZoneEl.classList.remove('drop-active');
+      rightDropZoneEl.classList.remove('drop-active');
+      ghost.remove();
+
+      if (checkZone(upEvent.clientX, upEvent.clientY, leftDropZoneEl)) {
+        addTugWeight('left', weightValue);
+      } else if (checkZone(upEvent.clientX, upEvent.clientY, rightDropZoneEl)) {
+        addTugWeight('right', weightValue);
+      }
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  });
+});
 
 function renderTugArrows() {
   const cx = tugState.cartX;
@@ -468,6 +581,8 @@ document.getElementById('tugResetBtn').addEventListener('click', () => {
   tugState.velocity = 0;
   tugState.leftForce = 0;
   tugState.rightForce = 0;
+  tugState.leftWeights = [];
+  tugState.rightWeights = [];
   tugStartBtn.textContent = '開始拔河（釋放）';
   updateTugUI();
 });

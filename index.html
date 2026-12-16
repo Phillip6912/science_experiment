@@ -195,26 +195,59 @@
           </svg>
         </div>
 
+        <!-- 拔河共用砝碼盤 -->
+        <div class="tug-tray-box">
+          <div class="tug-tray-title">拔河砝碼盤（抓起來放到左邊或右邊的籃子裡！）</div>
+          <div class="weight-tray tug-weight-tray">
+            <div class="draggable-weight tug-draggable w10" data-weight="10" title="拖曳到左邊或右邊籃子">
+              <span class="w-hook"></span>
+              <span class="w-body">10g</span>
+            </div>
+            <div class="draggable-weight tug-draggable w20" data-weight="20" title="拖曳到左邊或右邊籃子">
+              <span class="w-hook"></span>
+              <span class="w-body">20g</span>
+            </div>
+            <div class="draggable-weight tug-draggable w50" data-weight="50" title="拖曳到左邊或右邊籃子">
+              <span class="w-hook"></span>
+              <span class="w-body">50g</span>
+            </div>
+            <div class="draggable-weight tug-draggable w100" data-weight="100" title="拖曳到左邊或右邊籃子">
+              <span class="w-hook"></span>
+              <span class="w-body">100g</span>
+            </div>
+          </div>
+        </div>
+
         <!-- 左右施力控制區 -->
         <div class="tug-sides-grid">
-          <div class="side-panel left-side">
-            <h3>左側力量（向左拉）</h3>
+          <div class="side-panel left-side" id="leftDropZone">
+            <div class="side-header">
+              <h3>左側籃子（向左拉）</h3>
+              <span id="leftForceBadge" class="force-badge blue">0 gw</span>
+            </div>
+            <div id="leftBasket" class="basket-weights" data-side="left">
+              <span class="basket-placeholder">把砝碼拖到這裡</span>
+            </div>
             <div class="force-adjust">
               <button class="btn btn-sm" data-side="left" data-delta="-50">-50</button>
               <button class="btn btn-sm" data-side="left" data-delta="-10">-10</button>
-              <span id="leftForceBadge" class="force-badge blue">0 gw</span>
               <button class="btn btn-sm" data-side="left" data-delta="10">+10</button>
               <button class="btn btn-sm" data-side="left" data-delta="50">+50</button>
             </div>
             <input id="leftForceSlider" type="range" min="0" max="500" step="10" value="0" />
           </div>
 
-          <div class="side-panel right-side">
-            <h3>右側力量（向右拉）</h3>
+          <div class="side-panel right-side" id="rightDropZone">
+            <div class="side-header">
+              <h3>右側籃子（向右拉）</h3>
+              <span id="rightForceBadge" class="force-badge red">0 gw</span>
+            </div>
+            <div id="rightBasket" class="basket-weights" data-side="right">
+              <span class="basket-placeholder">把砝碼拖到這裡</span>
+            </div>
             <div class="force-adjust">
               <button class="btn btn-sm" data-side="right" data-delta="-50">-50</button>
               <button class="btn btn-sm" data-side="right" data-delta="-10">-10</button>
-              <span id="rightForceBadge" class="force-badge red">0 gw</span>
               <button class="btn btn-sm" data-side="right" data-delta="10">+10</button>
               <button class="btn btn-sm" data-side="right" data-delta="50">+50</button>
             </div>
