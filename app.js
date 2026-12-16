@@ -466,6 +466,7 @@ const leftAnimalsSvgEl = document.getElementById('leftAnimalsSvg');
 const rightAnimalsSvgEl = document.getElementById('rightAnimalsSvg');
 const leftGripOverlayEl = document.getElementById('leftGripOverlay');
 const rightGripOverlayEl = document.getElementById('rightGripOverlay');
+const ropeTensionLinesEl = document.getElementById('ropeTensionLines');
 
 const leftForceTextEl = document.getElementById('leftForceText');
 const rightForceTextEl = document.getElementById('rightForceText');
@@ -518,128 +519,132 @@ function getAnimalSvgContent(type) {
   switch (type) {
     case 'mouse':
       return `
-        <!-- 尾巴 -->
-        <path d="M 14 8 Q 26 6 24 -4 Q 22 -10 27 -12" fill="none" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round" />
-        <!-- 後耳與後腳 -->
-        <circle cx="-6" cy="-11" r="6.5" fill="#94a3b8" />
-        <ellipse cx="7" cy="15" rx="4" ry="2.5" fill="#64748b" />
-        <ellipse cx="-7" cy="15" rx="4" ry="2.5" fill="#64748b" />
-        <!-- 身體與頭部立體層次 -->
-        <ellipse cx="3" cy="6" rx="14" ry="10" fill="#cbd5e1" stroke="#475569" stroke-width="1.2" />
-        <ellipse cx="2" cy="8" rx="9" ry="5.5" fill="#f1f5f9" />
-        <path d="M -3 -4 Q -17 -3 -22 4 Q -17 11 -3 11 Z" fill="#cbd5e1" stroke="#475569" stroke-width="1.2" />
-        <!-- 前耳 -->
-        <circle cx="-1" cy="-10" r="7" fill="#94a3b8" stroke="#475569" stroke-width="1.1" />
-        <circle cx="-1.5" cy="-9.5" r="4.2" fill="#fbcfe8" />
-        <!-- 鼻眼鬍鬚 -->
-        <circle cx="-22" cy="4" r="2.2" fill="#f472b6" />
-        <circle cx="-13" cy="1" r="2" fill="#0f172a" />
-        <circle cx="-13.6" cy="0.3" r="0.7" fill="#ffffff" />
-        <path d="M -18 5 L -26 3 M -18 6 L -26 7" stroke="#475569" stroke-width="0.9" stroke-linecap="round" />
+        <!-- 捲曲立體尾巴 -->
+        <path d="M 14 7 Q 25 9 27 -1 Q 28 -8 22 -10" fill="none" stroke="#f472b6" stroke-width="2.4" stroke-linecap="round" />
+        <!-- 後耳與後蹬腿 -->
+        <circle cx="-6" cy="-12" r="6.8" fill="#64748b" stroke="#475569" stroke-width="1" />
+        <path d="M 5 11 L 12 18 L 16 18" fill="none" stroke="#64748b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+        <!-- 圓胖立體身軀與高光 -->
+        <ellipse cx="2" cy="5" rx="14" ry="9.5" fill="url(#mouseBodyGrad)" stroke="#475569" stroke-width="1.2" />
+        <ellipse cx="1" cy="7.5" rx="8.5" ry="5" fill="#f8fafc" opacity="0.85" />
+        <!-- 前傾頭吻部 -->
+        <path d="M -2 -5 Q -17 -4 -23 3 Q -17 10 -2 10 Z" fill="url(#mouseBodyGrad)" stroke="#475569" stroke-width="1.2" />
+        <!-- 前腳往前抵地 -->
+        <path d="M -6 10 L -13 18 L -17 18" fill="none" stroke="#94a3b8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+        <!-- 前耳雙層耳廓 -->
+        <circle cx="-1" cy="-11" r="7.2" fill="#94a3b8" stroke="#475569" stroke-width="1.1" />
+        <circle cx="-1.5" cy="-10.5" r="4.4" fill="#fbcfe8" />
+        <circle cx="-1.8" cy="-10.2" r="2.2" fill="#f9a8d4" />
+        <!-- 鼻眼鬍鬚（專注發力眼） -->
+        <circle cx="-23" cy="3" r="2.3" fill="#ec4899" />
+        <path d="M -15 0 Q -13 -2 -11 0" fill="none" stroke="#0f172a" stroke-width="1.7" stroke-linecap="round" />
+        <circle cx="-13" cy="1.2" r="1.4" fill="#0f172a" />
+        <circle cx="-13.4" cy="0.8" r="0.5" fill="#ffffff" />
+        <path d="M -18 4.5 L -26 2.5 M -18 6 L -26 6.8" stroke="#475569" stroke-width="0.9" stroke-linecap="round" />
       `;
     case 'cat':
       return `
-        <!-- 翹尾巴 -->
-        <path d="M 13 6 Q 25 2 22 -11 Q 20 -16 24 -17" fill="none" stroke="#ea580c" stroke-width="4" stroke-linecap="round" />
-        <!-- 後腳與後耳 -->
-        <rect x="6" y="10" width="5" height="9" rx="2.5" fill="#c2410c" />
-        <rect x="-10" y="10" width="5" height="9" rx="2.5" fill="#c2410c" />
-        <polygon points="-13,-8 -9,-20 -3,-11" fill="#c2410c" />
-        <!-- 身體 -->
-        <ellipse cx="3" cy="7" rx="13" ry="9" fill="#fb923c" stroke="#9a3412" stroke-width="1.2" />
-        <ellipse cx="-2" cy="10" rx="6" ry="5" fill="#fff7ed" />
-        <!-- 前腳 -->
-        <rect x="9" y="11" width="5" height="9" rx="2.5" fill="#fb923c" stroke="#9a3412" stroke-width="1" />
-        <rect x="-7" y="11" width="5" height="9" rx="2.5" fill="#fb923c" stroke="#9a3412" stroke-width="1" />
-        <ellipse cx="-5.5" cy="19.5" rx="3" ry="1.8" fill="#ffffff" />
-        <ellipse cx="10.5" cy="19.5" rx="3" ry="1.8" fill="#ffffff" />
-        <!-- 頭部與條紋 -->
-        <circle cx="-11" cy="-1" r="10" fill="#fb923c" stroke="#9a3412" stroke-width="1.2" />
-        <polygon points="-8,-9 -2,-21 2,-9" fill="#fb923c" stroke="#9a3412" stroke-width="1.1" />
-        <polygon points="-6,-10 -2,-17 0,-10" fill="#fbcfe8" />
-        <path d="M 1 -1 L 3 3 M 6 -1 L 8 3" stroke="#c2410c" stroke-width="1.8" stroke-linecap="round" />
-        <!-- 臉部 -->
-        <ellipse cx="-16" cy="2" rx="4.5" ry="3.5" fill="#fff7ed" />
-        <circle cx="-15" cy="-2" r="2" fill="#0f172a" />
-        <circle cx="-15.6" cy="-2.7" r="0.7" fill="#ffffff" />
-        <polygon points="-20,1 -18,3 -21,3" fill="#f43f5e" />
-        <path d="M -17 3 L -25 2 M -17 4.5 L -25 5.5" stroke="#7c2d12" stroke-width="0.9" stroke-linecap="round" />
+        <!-- 用力甩動的條紋尾巴 -->
+        <path d="M 13 4 Q 25 2 24 -10 Q 23 -16 27 -17" fill="none" stroke="#c2410c" stroke-width="4.2" stroke-linecap="round" />
+        <path d="M 17 -1 L 20 1 M 22 -7 L 25 -6" stroke="#7c2d12" stroke-width="1.4" stroke-linecap="round" />
+        <!-- 後腿蹬地弓箭步 -->
+        <path d="M 8 9 L 15 19 L 19 19" fill="none" stroke="#9a3412" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" />
+        <ellipse cx="18" cy="19.5" rx="3" ry="1.8" fill="#ffffff" />
+        <!-- 後耳 -->
+        <polygon points="-13,-9 -8,-21 -2,-11" fill="#c2410c" stroke="#9a3412" stroke-width="1" />
+        <!-- 身體立體漸層與胸腹白毛 -->
+        <ellipse cx="2" cy="6" rx="13.5" ry="9" fill="url(#catBodyGrad)" stroke="#9a3412" stroke-width="1.2" />
+        <ellipse cx="-3" cy="9" rx="6.5" ry="5" fill="#fff7ed" />
+        <!-- 虎斑條紋 -->
+        <path d="M 0 -2 L 2 3 M 5 -2 L 7 3 M 10 0 L 11 4" stroke="#c2410c" stroke-width="1.8" stroke-linecap="round" />
+        <!-- 前腳往前踩死煞車 -->
+        <path d="M -6 10 L -13 19 L -17 19" fill="none" stroke="#fb923c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" />
+        <ellipse cx="-16" cy="19.5" rx="3.2" ry="1.8" fill="#ffffff" stroke="#9a3412" stroke-width="0.8" />
+        <!-- 頭部與前耳 -->
+        <circle cx="-11" cy="-2" r="10" fill="url(#catBodyGrad)" stroke="#9a3412" stroke-width="1.2" />
+        <polygon points="-7,-10 -1,-22 3,-9" fill="#fb923c" stroke="#9a3412" stroke-width="1.1" />
+        <polygon points="-5,-11 -1,-18 1,-10" fill="#fbcfe8" />
+        <!-- 專注瞇眼（> < 用力感）、嘴吻與鬍鬚 -->
+        <ellipse cx="-16.5" cy="1.5" rx="4.8" ry="3.5" fill="#fff7ed" />
+        <path d="M -17 -3 L -14 -1.5 L -17 0" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        <polygon points="-21,0.5 -19,2.5 -22,2.5" fill="#f43f5e" />
+        <path d="M -18 2.5 L -26 1.5 M -18 4 L -26 5" stroke="#7c2d12" stroke-width="0.9" stroke-linecap="round" />
       `;
     case 'dog':
       return `
-        <!-- 尾巴 -->
-        <path d="M 14 4 Q 24 -2 23 -9" fill="none" stroke="#92400e" stroke-width="4.2" stroke-linecap="round" />
-        <!-- 後腿 -->
-        <rect x="7" y="10" width="5.5" height="10" rx="2.5" fill="#78350f" />
-        <rect x="-9" y="10" width="5.5" height="10" rx="2.5" fill="#78350f" />
-        <!-- 身體 -->
-        <ellipse cx="3" cy="6" rx="14" ry="9.5" fill="#d97706" stroke="#78350f" stroke-width="1.2" />
-        <ellipse cx="1" cy="9" rx="8" ry="5" fill="#fde68a" />
-        <!-- 前腿 -->
-        <rect x="10" y="10" width="5.5" height="11" rx="2.5" fill="#d97706" stroke="#78350f" stroke-width="1.1" />
-        <rect x="-6" y="10" width="5.5" height="11" rx="2.5" fill="#d97706" stroke="#78350f" stroke-width="1.1" />
-        <!-- 項圈與鈴鐺 -->
-        <path d="M -9 3 Q -4 8 0 4" fill="none" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round" />
-        <circle cx="-6" cy="7.5" r="2.2" fill="#facc15" stroke="#ca8a04" stroke-width="0.7" />
-        <!-- 頭部與嘴部 -->
-        <circle cx="-11" cy="-3" r="9.5" fill="#d97706" stroke="#78350f" stroke-width="1.2" />
-        <ellipse cx="-18" cy="0" rx="6" ry="4.5" fill="#fde68a" stroke="#78350f" stroke-width="1" />
-        <!-- 垂耳 -->
-        <ellipse cx="-5" cy="-1" rx="4.2" ry="7.5" transform="rotate(-12 -5 -1)" fill="#92400e" stroke="#78350f" stroke-width="1" />
-        <!-- 眼鼻 -->
-        <circle cx="-22" cy="-1" r="2.4" fill="#0f172a" />
-        <circle cx="-15" cy="-5" r="2.1" fill="#0f172a" />
-        <circle cx="-15.6" cy="-5.7" r="0.8" fill="#ffffff" />
+        <!-- 緊繃翹尾 -->
+        <path d="M 14 2 Q 24 -4 25 -11" fill="none" stroke="#78350f" stroke-width="4.2" stroke-linecap="round" />
+        <!-- 後腿用力後蹬 -->
+        <path d="M 8 9 L 15 19 L 19 19" fill="none" stroke="#78350f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+        <!-- 身體肌肉漸層 -->
+        <ellipse cx="2" cy="5.5" rx="14" ry="9.2" fill="url(#dogBodyGrad)" stroke="#78350f" stroke-width="1.2" />
+        <ellipse cx="0" cy="8.5" rx="8.2" ry="4.8" fill="#fef3c7" />
+        <!-- 前腿往前死抵地面 -->
+        <path d="M -6 9 L -13 19 L -17 19" fill="none" stroke="#d97706" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+        <!-- 反光紅項圈與立體金鈴鐺 -->
+        <path d="M -9 2 Q -4 7 1 3" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" />
+        <circle cx="-6" cy="7" r="2.5" fill="#facc15" stroke="#a16207" stroke-width="0.8" />
+        <circle cx="-6.6" cy="6.4" r="0.7" fill="#ffffff" />
+        <!-- 頭部、上揚嘴部與立體垂耳 -->
+        <circle cx="-11" cy="-3.5" r="9.5" fill="url(#dogBodyGrad)" stroke="#78350f" stroke-width="1.2" />
+        <ellipse cx="-18" cy="-0.5" rx="6.2" ry="4.4" fill="#fde68a" stroke="#78350f" stroke-width="1" />
+        <ellipse cx="-4.5" cy="-1" rx="4.4" ry="7.8" transform="rotate(-16 -4.5 -1)" fill="#92400e" stroke="#78350f" stroke-width="1" />
+        <!-- 皺眉發力眼神與鼻頭 -->
+        <circle cx="-22.5" cy="-1.5" r="2.4" fill="#0f172a" />
+        <circle cx="-23" cy="-2.2" r="0.7" fill="#ffffff" />
+        <circle cx="-15" cy="-5.2" r="2" fill="#0f172a" />
+        <circle cx="-15.5" cy="-5.8" r="0.7" fill="#ffffff" />
+        <path d="M -18 -8 L -13 -6.8" stroke="#451a03" stroke-width="1.4" stroke-linecap="round" />
       `;
     case 'horse':
       return `
-        <!-- 馬尾 -->
-        <path d="M 15 1 Q 27 3 25 16 Q 21 12 18 14 Z" fill="#451a03" />
-        <!-- 後腿 -->
-        <rect x="8" y="9" width="4.5" height="12" rx="2" fill="#7c2d12" />
-        <rect x="-8" y="9" width="4.5" height="12" rx="2" fill="#7c2d12" />
-        <!-- 身體與長頸 -->
-        <ellipse cx="4" cy="4" rx="14.5" ry="9" fill="#b45309" stroke="#78350f" stroke-width="1.2" />
-        <path d="M -5 4 L -12 -11 L -4 -14 L 3 1 Z" fill="#b45309" stroke="#78350f" stroke-width="1.1" />
-        <!-- 鬃毛 -->
-        <path d="M -4 -14 Q 3 -10 4 -2 L 0 0 Q -2 -7 -6 -11 Z" fill="#451a03" />
-        <!-- 前腿與馬蹄 -->
-        <rect x="11" y="9" width="4.8" height="12.5" rx="2" fill="#b45309" stroke="#78350f" stroke-width="1" />
-        <rect x="-5" y="9" width="4.8" height="12.5" rx="2" fill="#b45309" stroke="#78350f" stroke-width="1" />
-        <rect x="-5.5" y="19" width="5.5" height="3" rx="1" fill="#1e293b" />
-        <rect x="10.5" y="19" width="5.5" height="3" rx="1" fill="#1e293b" />
-        <!-- 頭部 -->
-        <path d="M -6 -15 L -22 -9 Q -25 -5 -21 -2 L -7 -6 Z" fill="#b45309" stroke="#78350f" stroke-width="1.2" />
+        <!-- 飛揚馬尾 -->
+        <path d="M 15 0 Q 28 2 27 16 Q 22 12 18 15 Z" fill="#451a03" />
+        <!-- 後腿弓步蹬地 -->
+        <path d="M 9 8 L 16 19 L 19 20" fill="none" stroke="#78350f" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" />
+        <rect x="16" y="18.5" width="5.2" height="3" rx="1" fill="#1e293b" />
+        <!-- 健壯馬身與肩肌 -->
+        <ellipse cx="3" cy="3.5" rx="14.5" ry="9" fill="url(#horseBodyGrad)" stroke="#78350f" stroke-width="1.2" />
+        <path d="M -5 4 L -13 -11 L -4 -14 L 4 1 Z" fill="url(#horseBodyGrad)" stroke="#78350f" stroke-width="1.1" />
+        <!-- 分束鬃毛 -->
+        <path d="M -4 -14 Q 3 -10 5 -2 L 1 0 Q -2 -7 -6 -11 Z" fill="#451a03" />
+        <path d="M -2 -12 L 4 -9 M 0 -8 L 5 -5" stroke="#78350f" stroke-width="1" />
+        <!-- 前腿煞車踏地 -->
+        <path d="M -6 8 L -13 19 L -16 20" fill="none" stroke="#b45309" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" />
+        <rect x="-18.5" y="18.5" width="5.2" height="3" rx="1" fill="#1e293b" />
+        <!-- 馬頭、耳朵與發力眉眼 -->
+        <path d="M -6 -15 L -22.5 -9 Q -25 -5 -21 -1.5 L -7 -5.5 Z" fill="url(#horseBodyGrad)" stroke="#78350f" stroke-width="1.2" />
         <polygon points="-8,-14 -5,-22 -2,-13" fill="#b45309" stroke="#78350f" stroke-width="1" />
-        <circle cx="-13" cy="-11" r="1.9" fill="#0f172a" />
-        <circle cx="-13.5" cy="-11.6" r="0.7" fill="#ffffff" />
-        <circle cx="-21.5" cy="-5.5" r="1.1" fill="#451a03" />
+        <path d="M -16 -13.5 L -11 -12" stroke="#451a03" stroke-width="1.4" stroke-linecap="round" />
+        <circle cx="-13" cy="-10.8" r="1.9" fill="#0f172a" />
+        <circle cx="-13.5" cy="-11.4" r="0.7" fill="#ffffff" />
+        <circle cx="-21.5" cy="-5" r="1.2" fill="#451a03" />
       `;
     case 'elephant':
       return `
-        <!-- 尾巴 -->
-        <path d="M 17 2 Q 24 5 23 12" fill="none" stroke="#475569" stroke-width="2.4" stroke-linecap="round" />
-        <!-- 後腳 -->
-        <rect x="7" y="8" width="7" height="13" rx="2.5" fill="#475569" />
-        <rect x="-9" y="8" width="7" height="13" rx="2.5" fill="#475569" />
-        <!-- 身體 -->
-        <ellipse cx="4" cy="3" rx="16" ry="12" fill="#64748b" stroke="#334155" stroke-width="1.3" />
-        <!-- 前腳與趾甲 -->
-        <rect x="10" y="9" width="7.2" height="13" rx="2.5" fill="#64748b" stroke="#334155" stroke-width="1.1" />
-        <rect x="-6" y="9" width="7.2" height="13" rx="2.5" fill="#64748b" stroke="#334155" stroke-width="1.1" />
-        <path d="M -5 20.5 A 1.5 1.5 0 0 1 -2 20.5 M 11 20.5 A 1.5 1.5 0 0 1 14 20.5" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round" />
-        <!-- 頭與長鼻子 -->
-        <circle cx="-11" cy="-3" r="10.5" fill="#64748b" stroke="#334155" stroke-width="1.3" />
-        <path d="M -20 -1 Q -27 4 -24 12 Q -22 15 -18 12" fill="none" stroke="#64748b" stroke-width="5.2" stroke-linecap="round" />
-        <path d="M -20 -1 Q -27 4 -24 12 Q -22 15 -18 12" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" />
-        <!-- 象牙 -->
-        <path d="M -18 3 Q -24 6 -25 2" fill="none" stroke="#fefce8" stroke-width="2.6" stroke-linecap="round" />
-        <!-- 大耳朵（立體兩層） -->
-        <ellipse cx="-4" cy="-3" rx="7" ry="10" fill="#94a3b8" stroke="#334155" stroke-width="1.1" />
-        <ellipse cx="-3" cy="-2.5" rx="4.2" ry="6.5" fill="#cbd5e1" />
-        <!-- 眼睛 -->
-        <circle cx="-15.5" cy="-6" r="1.9" fill="#0f172a" />
-        <circle cx="-16" cy="-6.6" r="0.7" fill="#ffffff" />
+        <!-- 翹起小尾巴 -->
+        <path d="M 17 1 Q 25 2 26 9" fill="none" stroke="#475569" stroke-width="2.6" stroke-linecap="round" />
+        <!-- 後腳粗壯往後蹬 -->
+        <path d="M 8 8 L 13 20" fill="none" stroke="#475569" stroke-width="7.2" stroke-linecap="round" />
+        <path d="M 12 20.5 A 1.6 1.6 0 0 1 15.5 20.5" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round" />
+        <!-- 厚實立體象身 -->
+        <ellipse cx="4" cy="2.5" rx="16.5" ry="12" fill="url(#elephantBodyGrad)" stroke="#334155" stroke-width="1.3" />
+        <!-- 前腳往前抵地 -->
+        <path d="M -5 8 L -11 20" fill="none" stroke="#64748b" stroke-width="7.2" stroke-linecap="round" />
+        <path d="M -13.5 20.5 A 1.6 1.6 0 0 1 -10 20.5" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round" />
+        <!-- 頭與象鼻根部皺摺 -->
+        <circle cx="-11" cy="-3.5" r="10.5" fill="url(#elephantBodyGrad)" stroke="#334155" stroke-width="1.3" />
+        <path d="M -19 -2 Q -27 2 -25 10 Q -23 14 -19 11" fill="none" stroke="#64748b" stroke-width="5.2" stroke-linecap="round" />
+        <path d="M -23 2 L -20 3 M -24 6 L -21 6.5" stroke="#334155" stroke-width="1" stroke-linecap="round" />
+        <!-- 光澤象牙 -->
+        <path d="M -18 3 Q -25 5.5 -26 1" fill="none" stroke="url(#tuskGrad)" stroke-width="3" stroke-linecap="round" />
+        <!-- 立體大扇耳（雙層摺紋） -->
+        <ellipse cx="-3.5" cy="-3" rx="7.2" ry="10.2" fill="#94a3b8" stroke="#334155" stroke-width="1.1" />
+        <ellipse cx="-2.5" cy="-2.5" rx="4.4" ry="6.6" fill="#cbd5e1" />
+        <!-- 專注使勁眼神 -->
+        <path d="M -18 -8.5 L -13.5 -7" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round" />
+        <circle cx="-15.5" cy="-5.8" r="1.9" fill="#0f172a" />
+        <circle cx="-16" cy="-6.4" r="0.7" fill="#ffffff" />
       `;
     default:
       return '';
@@ -696,6 +701,29 @@ function getAnimalGripSvg(type) {
   }
 }
 
+function getEffortMotionSvg(isLeft, scale, groundRelY) {
+  const dir = isLeft ? -1 : 1; // 拉扯方向（左側向左 -1，右側向右 +1）
+  const fx = -dir * 14 * scale; // 前腳抵地揚起塵土的位置
+  const bx = dir * 18 * scale;  // 後腳蹬地揚起摩擦線的位置
+  const topY = -20 * scale;
+
+  return `
+    <!-- 腳底蹬地與煞車摩擦動態線 -->
+    <g opacity="0.75">
+      <line x1="${fx - dir * 4}" y1="${groundRelY - 1}" x2="${fx - dir * 13}" y2="${groundRelY - 1}" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round" />
+      <circle cx="${fx - dir * 10}" cy="${groundRelY - 5}" r="2.2" fill="#cbd5e1" />
+      <circle cx="${fx - dir * 14}" cy="${groundRelY - 3}" r="1.6" fill="#e2e8f0" />
+      <path d="M ${bx} ${groundRelY - 3} Q ${bx + dir * 6} ${groundRelY - 6} ${bx + dir * 10} ${groundRelY - 2}" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" />
+    </g>
+    <!-- 頭頂與身後用力拉扯動態線與小汗滴 -->
+    <g opacity="0.85">
+      <path d="M ${dir * 12 * scale} ${topY} L ${dir * 17 * scale} ${topY - 5}" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round" />
+      <path d="M ${dir * 16 * scale} ${topY + 4} L ${dir * 22 * scale} ${topY + 2}" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round" />
+      <path d="M ${dir * 6 * scale} ${topY - 2} Q ${dir * 8 * scale} ${topY - 7} ${dir * 10 * scale} ${topY - 2} Q ${dir * 8 * scale} ${topY + 1} ${dir * 6 * scale} ${topY - 2} Z" fill="#38bdf8" />
+    </g>
+  `;
+}
+
 function renderTugBaskets() {
   const groundRelY = 24; // tugCart 在 y=132，地面線在 y=156，相對距離為 24
 
@@ -718,14 +746,15 @@ function renderTugBaskets() {
       const animalY = groundRelY - 22 * scale; // 腳底對齊地面線
       // 左側動物面向右（中心紅線）並向左後傾；右側動物面向左（中心紅線）並向右後傾
       const bodyTransform = isLeft
-        ? `translate(0, ${animalY}) rotate(-8) scale(-${scale}, ${scale})`
-        : `translate(0, ${animalY}) rotate(8) scale(${scale})`;
+        ? `translate(0, ${animalY}) rotate(-10) scale(-${scale}, ${scale})`
+        : `translate(0, ${animalY}) rotate(10) scale(${scale})`;
 
       bodyParts.push(`
         <g class="rope-animal" data-side="${side}" data-index="${idx}" transform="translate(${x}, 0)" style="cursor:pointer;">
           <title>點擊移除 ${item.name} (${item.weight} gw)</title>
           <ellipse cx="0" cy="${groundRelY}" rx="${16 * scale}" ry="4" fill="#0f172a" fill-opacity="0.22" />
-          <g transform="${bodyTransform}" filter="url(#animal3dShadow)">
+          ${getEffortMotionSvg(isLeft, scale, groundRelY)}
+          <g class="rope-animal-body" data-side="${side}" data-base-transform="${bodyTransform}" transform="${bodyTransform}" filter="url(#animal3dShadow)">
             ${getAnimalSvgContent(item.type)}
           </g>
           <rect x="-22" y="${groundRelY + 8}" width="44" height="18" rx="9" fill="#ffffff" stroke="${borderColor}" stroke-width="1.2" />
@@ -872,6 +901,30 @@ function renderTugArrows() {
     rightArrowHeadEl.style.display = 'none';
   }
 
+  // 麻繩緊繃拉扯動態張力線（兩側都有施力時在白布與麻繩周圍呈現張力）
+  if (tugState.leftForce > 0 || tugState.rightForce > 0) {
+    let tensionHtml = '';
+    if (tugState.leftForce > 0) {
+      tensionHtml += `
+        <path d="M -22 -10 L -36 -14 M -24 10 L -38 14" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" opacity="0.8" />
+      `;
+    }
+    if (tugState.rightForce > 0) {
+      tensionHtml += `
+        <path d="M 22 -10 L 36 -14 M 24 10 L 38 14" stroke="#ef4444" stroke-width="2" stroke-linecap="round" opacity="0.8" />
+      `;
+    }
+    if (tugState.leftForce > 0 && tugState.rightForce > 0) {
+      tensionHtml += `
+        <line x1="-18" y1="-8" x2="-46" y2="-8" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.7" />
+        <line x1="18" y1="-8" x2="46" y2="-8" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.7" />
+      `;
+    }
+    ropeTensionLinesEl.innerHTML = tensionHtml;
+  } else {
+    ropeTensionLinesEl.innerHTML = '';
+  }
+
   tugCartEl.setAttribute('transform', `translate(${cx}, 132)`);
 }
 
@@ -895,7 +948,7 @@ document.getElementById('tugResetBtn').addEventListener('click', () => {
 // ==========================================
 // 動畫迴圈
 // ==========================================
-function animate() {
+function animate(now = 0) {
   // 實驗一平滑動畫
   const diff = springState.targetLen - springState.currentDisplayLen;
   if (Math.abs(diff) > 0.01) {
@@ -903,7 +956,7 @@ function animate() {
     renderSpringSvg(springState.currentDisplayLen);
   }
 
-  // 實驗二拔河運動
+  // 實驗二拔河運動與發力微幅律動
   if (tugState.running) {
     const netForce = tugState.rightForce - tugState.leftForce;
     tugState.velocity = (tugState.velocity + netForce * 0.004) * 0.92;
@@ -912,6 +965,16 @@ function animate() {
       tugState.velocity = 0;
     }
     renderTugArrows();
+
+    // 動物發力拉扯呼吸律動
+    const pulse = Math.sin(now * 0.012);
+    document.querySelectorAll('.rope-animal-body').forEach((bodyEl, idx) => {
+      const base = bodyEl.dataset.baseTransform || '';
+      const sideDir = bodyEl.dataset.side === 'left' ? -1 : 1;
+      const shiftX = sideDir * (1.2 + Math.sin(now * 0.014 + idx) * 1.4);
+      const tilt = sideDir * pulse * 2.5;
+      bodyEl.setAttribute('transform', `translate(${shiftX.toFixed(2)}, 0) rotate(${tilt.toFixed(2)}) ${base}`);
+    });
   }
 
   requestAnimationFrame(animate);
