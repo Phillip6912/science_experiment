@@ -496,20 +496,166 @@ function updateTugUI() {
   renderTugBaskets();
 }
 
+const ANIMAL_SCALE = {
+  mouse: 0.78,
+  cat: 0.9,
+  dog: 1.0,
+  horse: 1.15,
+  elephant: 1.26,
+};
+
+function getAnimalSvgContent(type) {
+  switch (type) {
+    case 'mouse':
+      return `
+        <!-- 尾巴 -->
+        <path d="M 14 8 Q 26 6 24 -4 Q 22 -10 27 -12" fill="none" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round" />
+        <!-- 後耳與後腳 -->
+        <circle cx="-6" cy="-11" r="6.5" fill="#94a3b8" />
+        <ellipse cx="7" cy="15" rx="4" ry="2.5" fill="#64748b" />
+        <ellipse cx="-7" cy="15" rx="4" ry="2.5" fill="#64748b" />
+        <!-- 身體與頭部立體層次 -->
+        <ellipse cx="3" cy="6" rx="14" ry="10" fill="#cbd5e1" stroke="#475569" stroke-width="1.2" />
+        <ellipse cx="2" cy="8" rx="9" ry="5.5" fill="#f1f5f9" />
+        <path d="M -3 -4 Q -17 -3 -22 4 Q -17 11 -3 11 Z" fill="#cbd5e1" stroke="#475569" stroke-width="1.2" />
+        <!-- 前耳 -->
+        <circle cx="-1" cy="-10" r="7" fill="#94a3b8" stroke="#475569" stroke-width="1.1" />
+        <circle cx="-1.5" cy="-9.5" r="4.2" fill="#fbcfe8" />
+        <!-- 鼻眼鬍鬚 -->
+        <circle cx="-22" cy="4" r="2.2" fill="#f472b6" />
+        <circle cx="-13" cy="1" r="2" fill="#0f172a" />
+        <circle cx="-13.6" cy="0.3" r="0.7" fill="#ffffff" />
+        <path d="M -18 5 L -26 3 M -18 6 L -26 7" stroke="#475569" stroke-width="0.9" stroke-linecap="round" />
+      `;
+    case 'cat':
+      return `
+        <!-- 翹尾巴 -->
+        <path d="M 13 6 Q 25 2 22 -11 Q 20 -16 24 -17" fill="none" stroke="#ea580c" stroke-width="4" stroke-linecap="round" />
+        <!-- 後腳與後耳 -->
+        <rect x="6" y="10" width="5" height="9" rx="2.5" fill="#c2410c" />
+        <rect x="-10" y="10" width="5" height="9" rx="2.5" fill="#c2410c" />
+        <polygon points="-13,-8 -9,-20 -3,-11" fill="#c2410c" />
+        <!-- 身體 -->
+        <ellipse cx="3" cy="7" rx="13" ry="9" fill="#fb923c" stroke="#9a3412" stroke-width="1.2" />
+        <ellipse cx="-2" cy="10" rx="6" ry="5" fill="#fff7ed" />
+        <!-- 前腳 -->
+        <rect x="9" y="11" width="5" height="9" rx="2.5" fill="#fb923c" stroke="#9a3412" stroke-width="1" />
+        <rect x="-7" y="11" width="5" height="9" rx="2.5" fill="#fb923c" stroke="#9a3412" stroke-width="1" />
+        <ellipse cx="-5.5" cy="19.5" rx="3" ry="1.8" fill="#ffffff" />
+        <ellipse cx="10.5" cy="19.5" rx="3" ry="1.8" fill="#ffffff" />
+        <!-- 頭部與條紋 -->
+        <circle cx="-11" cy="-1" r="10" fill="#fb923c" stroke="#9a3412" stroke-width="1.2" />
+        <polygon points="-8,-9 -2,-21 2,-9" fill="#fb923c" stroke="#9a3412" stroke-width="1.1" />
+        <polygon points="-6,-10 -2,-17 0,-10" fill="#fbcfe8" />
+        <path d="M 1 -1 L 3 3 M 6 -1 L 8 3" stroke="#c2410c" stroke-width="1.8" stroke-linecap="round" />
+        <!-- 臉部 -->
+        <ellipse cx="-16" cy="2" rx="4.5" ry="3.5" fill="#fff7ed" />
+        <circle cx="-15" cy="-2" r="2" fill="#0f172a" />
+        <circle cx="-15.6" cy="-2.7" r="0.7" fill="#ffffff" />
+        <polygon points="-20,1 -18,3 -21,3" fill="#f43f5e" />
+        <path d="M -17 3 L -25 2 M -17 4.5 L -25 5.5" stroke="#7c2d12" stroke-width="0.9" stroke-linecap="round" />
+      `;
+    case 'dog':
+      return `
+        <!-- 尾巴 -->
+        <path d="M 14 4 Q 24 -2 23 -9" fill="none" stroke="#92400e" stroke-width="4.2" stroke-linecap="round" />
+        <!-- 後腿 -->
+        <rect x="7" y="10" width="5.5" height="10" rx="2.5" fill="#78350f" />
+        <rect x="-9" y="10" width="5.5" height="10" rx="2.5" fill="#78350f" />
+        <!-- 身體 -->
+        <ellipse cx="3" cy="6" rx="14" ry="9.5" fill="#d97706" stroke="#78350f" stroke-width="1.2" />
+        <ellipse cx="1" cy="9" rx="8" ry="5" fill="#fde68a" />
+        <!-- 前腿 -->
+        <rect x="10" y="10" width="5.5" height="11" rx="2.5" fill="#d97706" stroke="#78350f" stroke-width="1.1" />
+        <rect x="-6" y="10" width="5.5" height="11" rx="2.5" fill="#d97706" stroke="#78350f" stroke-width="1.1" />
+        <!-- 項圈與鈴鐺 -->
+        <path d="M -9 3 Q -4 8 0 4" fill="none" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round" />
+        <circle cx="-6" cy="7.5" r="2.2" fill="#facc15" stroke="#ca8a04" stroke-width="0.7" />
+        <!-- 頭部與嘴部 -->
+        <circle cx="-11" cy="-3" r="9.5" fill="#d97706" stroke="#78350f" stroke-width="1.2" />
+        <ellipse cx="-18" cy="0" rx="6" ry="4.5" fill="#fde68a" stroke="#78350f" stroke-width="1" />
+        <!-- 垂耳 -->
+        <ellipse cx="-5" cy="-1" rx="4.2" ry="7.5" transform="rotate(-12 -5 -1)" fill="#92400e" stroke="#78350f" stroke-width="1" />
+        <!-- 眼鼻 -->
+        <circle cx="-22" cy="-1" r="2.4" fill="#0f172a" />
+        <circle cx="-15" cy="-5" r="2.1" fill="#0f172a" />
+        <circle cx="-15.6" cy="-5.7" r="0.8" fill="#ffffff" />
+      `;
+    case 'horse':
+      return `
+        <!-- 馬尾 -->
+        <path d="M 15 1 Q 27 3 25 16 Q 21 12 18 14 Z" fill="#451a03" />
+        <!-- 後腿 -->
+        <rect x="8" y="9" width="4.5" height="12" rx="2" fill="#7c2d12" />
+        <rect x="-8" y="9" width="4.5" height="12" rx="2" fill="#7c2d12" />
+        <!-- 身體與長頸 -->
+        <ellipse cx="4" cy="4" rx="14.5" ry="9" fill="#b45309" stroke="#78350f" stroke-width="1.2" />
+        <path d="M -5 4 L -12 -11 L -4 -14 L 3 1 Z" fill="#b45309" stroke="#78350f" stroke-width="1.1" />
+        <!-- 鬃毛 -->
+        <path d="M -4 -14 Q 3 -10 4 -2 L 0 0 Q -2 -7 -6 -11 Z" fill="#451a03" />
+        <!-- 前腿與馬蹄 -->
+        <rect x="11" y="9" width="4.8" height="12.5" rx="2" fill="#b45309" stroke="#78350f" stroke-width="1" />
+        <rect x="-5" y="9" width="4.8" height="12.5" rx="2" fill="#b45309" stroke="#78350f" stroke-width="1" />
+        <rect x="-5.5" y="19" width="5.5" height="3" rx="1" fill="#1e293b" />
+        <rect x="10.5" y="19" width="5.5" height="3" rx="1" fill="#1e293b" />
+        <!-- 頭部 -->
+        <path d="M -6 -15 L -22 -9 Q -25 -5 -21 -2 L -7 -6 Z" fill="#b45309" stroke="#78350f" stroke-width="1.2" />
+        <polygon points="-8,-14 -5,-22 -2,-13" fill="#b45309" stroke="#78350f" stroke-width="1" />
+        <circle cx="-13" cy="-11" r="1.9" fill="#0f172a" />
+        <circle cx="-13.5" cy="-11.6" r="0.7" fill="#ffffff" />
+        <circle cx="-21.5" cy="-5.5" r="1.1" fill="#451a03" />
+      `;
+    case 'elephant':
+      return `
+        <!-- 尾巴 -->
+        <path d="M 17 2 Q 24 5 23 12" fill="none" stroke="#475569" stroke-width="2.4" stroke-linecap="round" />
+        <!-- 後腳 -->
+        <rect x="7" y="8" width="7" height="13" rx="2.5" fill="#475569" />
+        <rect x="-9" y="8" width="7" height="13" rx="2.5" fill="#475569" />
+        <!-- 身體 -->
+        <ellipse cx="4" cy="3" rx="16" ry="12" fill="#64748b" stroke="#334155" stroke-width="1.3" />
+        <!-- 前腳與趾甲 -->
+        <rect x="10" y="9" width="7.2" height="13" rx="2.5" fill="#64748b" stroke="#334155" stroke-width="1.1" />
+        <rect x="-6" y="9" width="7.2" height="13" rx="2.5" fill="#64748b" stroke="#334155" stroke-width="1.1" />
+        <path d="M -5 20.5 A 1.5 1.5 0 0 1 -2 20.5 M 11 20.5 A 1.5 1.5 0 0 1 14 20.5" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round" />
+        <!-- 頭與長鼻子 -->
+        <circle cx="-11" cy="-3" r="10.5" fill="#64748b" stroke="#334155" stroke-width="1.3" />
+        <path d="M -20 -1 Q -27 4 -24 12 Q -22 15 -18 12" fill="none" stroke="#64748b" stroke-width="5.2" stroke-linecap="round" />
+        <path d="M -20 -1 Q -27 4 -24 12 Q -22 15 -18 12" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" />
+        <!-- 象牙 -->
+        <path d="M -18 3 Q -24 6 -25 2" fill="none" stroke="#fefce8" stroke-width="2.6" stroke-linecap="round" />
+        <!-- 大耳朵（立體兩層） -->
+        <ellipse cx="-4" cy="-3" rx="7" ry="10" fill="#94a3b8" stroke="#334155" stroke-width="1.1" />
+        <ellipse cx="-3" cy="-2.5" rx="4.2" ry="6.5" fill="#cbd5e1" />
+        <!-- 眼睛 -->
+        <circle cx="-15.5" cy="-6" r="1.9" fill="#0f172a" />
+        <circle cx="-16" cy="-6.6" r="0.7" fill="#ffffff" />
+      `;
+    default:
+      return '';
+  }
+}
+
+// 初始化選手區手繪動物圖示
+document.querySelectorAll('[data-animal-icon]').forEach((svgEl) => {
+  svgEl.innerHTML = getAnimalSvgContent(svgEl.dataset.animalIcon);
+});
+
 function renderTugBaskets() {
-  // 在拔河繩兩側繪製 3D 立體動物（左側面向左，右側水平翻轉面向右）
+  // 在拔河繩兩側繪製手繪 3D 立體動物（左側面向左，右側水平翻轉面向右）
   leftAnimalsSvgEl.innerHTML = tugState.leftWeights
     .slice(0, 6)
     .map((item, idx) => {
-      const x = -65 - idx * 36;
+      const x = -72 - idx * 44;
+      const scale = ANIMAL_SCALE[item.type] || 1;
       return `
-        <g class="rope-animal" data-side="left" data-index="${idx}" transform="translate(${x}, 0)" style="cursor:pointer;">
+        <g class="rope-animal" data-side="left" data-index="${idx}" transform="translate(${x}, 24)" style="cursor:pointer;">
           <title>點擊移除 ${item.name} (${item.weight} gw)</title>
-          <ellipse cx="0" cy="42" rx="14" ry="4" fill="#0f172a" fill-opacity="0.22" />
-          <g transform="rotate(-6)" filter="url(#animal3dShadow)">
-            <text x="0" y="28" text-anchor="middle" font-size="30">${item.emoji}</text>
+          <ellipse cx="0" cy="${22 * scale}" rx="${16 * scale}" ry="4.5" fill="#0f172a" fill-opacity="0.22" />
+          <g transform="scale(${scale}) rotate(-5)" filter="url(#animal3dShadow)">
+            ${getAnimalSvgContent(item.type)}
           </g>
-          <text x="0" y="-12" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">${item.weight}g</text>
+          <text x="0" y="${-22 * scale}" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">${item.weight}g</text>
         </g>
       `;
     })
@@ -518,15 +664,16 @@ function renderTugBaskets() {
   rightAnimalsSvgEl.innerHTML = tugState.rightWeights
     .slice(0, 6)
     .map((item, idx) => {
-      const x = 65 + idx * 36;
+      const x = 72 + idx * 44;
+      const scale = ANIMAL_SCALE[item.type] || 1;
       return `
-        <g class="rope-animal" data-side="right" data-index="${idx}" transform="translate(${x}, 0)" style="cursor:pointer;">
+        <g class="rope-animal" data-side="right" data-index="${idx}" transform="translate(${x}, 24)" style="cursor:pointer;">
           <title>點擊移除 ${item.name} (${item.weight} gw)</title>
-          <ellipse cx="0" cy="42" rx="14" ry="4" fill="#0f172a" fill-opacity="0.22" />
-          <g transform="scale(-1, 1) rotate(-6)" filter="url(#animal3dShadow)">
-            <text x="0" y="28" text-anchor="middle" font-size="30">${item.emoji}</text>
+          <ellipse cx="0" cy="${22 * scale}" rx="${16 * scale}" ry="4.5" fill="#0f172a" fill-opacity="0.22" />
+          <g transform="scale(-${scale}, ${scale}) rotate(-5)" filter="url(#animal3dShadow)">
+            ${getAnimalSvgContent(item.type)}
           </g>
-          <text x="0" y="-12" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">${item.weight}g</text>
+          <text x="0" y="${-22 * scale}" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">${item.weight}g</text>
         </g>
       `;
     })
@@ -570,7 +717,7 @@ document.querySelectorAll('.tug-draggable').forEach((el) => {
     e.preventDefault();
     const animal = {
       weight: Number(el.dataset.weight),
-      emoji: el.dataset.emoji || '🐾',
+      type: el.dataset.type || 'mouse',
       name: el.dataset.name || '動物',
     };
     const ghost = el.cloneNode(true);
