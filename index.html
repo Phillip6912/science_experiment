@@ -189,37 +189,25 @@
           <div class="arena-label left-label">左側拉力：<strong id="leftForceText">0 gw</strong></div>
           <div class="arena-label right-label">右側拉力：<strong id="rightForceText">0 gw</strong></div>
 
-          <svg id="tugSvg" viewBox="0 0 760 210" class="tug-svg" aria-label="拔河實驗示意圖">
+          <svg id="tugSvg" viewBox="0 0 760 225" class="tug-svg" aria-label="拔河實驗示意圖">
             <defs>
               <filter id="animal3dShadow" x="-20%" y="-20%" width="140%" height="140%">
                 <feDropShadow dx="2" dy="4" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.35" />
               </filter>
             </defs>
             <!-- 左右拖曳感應高亮區 -->
-            <rect id="leftDropOverlay" x="10" y="10" width="365" height="190" rx="10" fill="#3b82f6" fill-opacity="0" />
-            <rect id="rightDropOverlay" x="385" y="10" width="365" height="190" rx="10" fill="#ef4444" fill-opacity="0" />
+            <rect id="leftDropOverlay" x="10" y="10" width="365" height="205" rx="10" fill="#3b82f6" fill-opacity="0" />
+            <rect id="rightDropOverlay" x="385" y="10" width="365" height="205" rx="10" fill="#ef4444" fill-opacity="0" />
             <!-- 地面與中心紅線 -->
-            <line x1="40" y1="155" x2="720" y2="155" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round" />
-            <line x1="380" y1="26" x2="380" y2="180" stroke="#ef4444" stroke-dasharray="6 4" stroke-width="3" />
+            <line x1="30" y1="162" x2="730" y2="162" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round" />
+            <line x1="380" y1="26" x2="380" y2="205" stroke="#ef4444" stroke-dasharray="6 4" stroke-width="3" />
             <text x="380" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">中心紅線</text>
 
-            <!-- 左側箭頭 -->
-            <g id="leftArrowGroup">
-              <line id="leftArrowLine" x1="330" y1="95" x2="250" y2="95" stroke="#2563eb" stroke-width="6" stroke-linecap="round" />
-              <polygon id="leftArrowHead" points="250,85 232,95 250,105" fill="#2563eb" />
-            </g>
-
-            <!-- 右側箭頭 -->
-            <g id="rightArrowGroup">
-              <line id="rightArrowLine" x1="430" y1="95" x2="510" y2="95" stroke="#dc2626" stroke-width="6" stroke-linecap="round" />
-              <polygon id="rightArrowHead" points="510,85 528,95 510,105" fill="#dc2626" />
-            </g>
-
             <!-- 拔河繩與中央白布 -->
-            <g id="tugCart" transform="translate(380, 105)">
+            <g id="tugCart" transform="translate(380, 112)">
               <!-- 麻繩 -->
-              <line x1="-250" y1="0" x2="250" y2="0" stroke="#b45309" stroke-width="7" stroke-linecap="round" />
-              <line x1="-250" y1="0" x2="250" y2="0" stroke="#d97706" stroke-width="3" stroke-dasharray="8 6" />
+              <line x1="-310" y1="0" x2="310" y2="0" stroke="#b45309" stroke-width="7" stroke-linecap="round" />
+              <line x1="-310" y1="0" x2="310" y2="0" stroke="#d97706" stroke-width="3" stroke-dasharray="8 6" />
               <!-- 綁在繩子正中央的白布 -->
               <rect x="-8" y="-12" width="16" height="22" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="2" />
               <path d="M -4 10 L -10 38 L -2 34 L 0 10 Z" fill="#ffffff" stroke="#64748b" stroke-width="1.5" />
@@ -227,6 +215,18 @@
               <!-- 兩側動物顯示區 -->
               <g id="leftAnimalsSvg"></g>
               <g id="rightAnimalsSvg"></g>
+            </g>
+
+            <!-- 左側拉力箭頭（位於繩子上方，不被遮擋） -->
+            <g id="leftArrowGroup">
+              <line id="leftArrowLine" x1="330" y1="62" x2="250" y2="62" stroke="#2563eb" stroke-width="6" stroke-linecap="round" />
+              <polygon id="leftArrowHead" points="250,52 232,62 250,72" fill="#2563eb" />
+            </g>
+
+            <!-- 右側拉力箭頭（位於繩子上方，不被遮擋） -->
+            <g id="rightArrowGroup">
+              <line id="rightArrowLine" x1="430" y1="62" x2="510" y2="62" stroke="#dc2626" stroke-width="6" stroke-linecap="round" />
+              <polygon id="rightArrowHead" points="510,52 528,62 510,72" fill="#dc2626" />
             </g>
           </svg>
         </div>

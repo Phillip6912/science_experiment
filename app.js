@@ -504,6 +504,14 @@ const ANIMAL_SCALE = {
   elephant: 1.26,
 };
 
+const ANIMAL_WIDTH = {
+  mouse: 42,
+  cat: 48,
+  dog: 54,
+  horse: 62,
+  elephant: 70,
+};
+
 function getAnimalSvgContent(type) {
   switch (type) {
     case 'mouse':
@@ -642,51 +650,56 @@ document.querySelectorAll('[data-animal-icon]').forEach((svgEl) => {
 });
 
 function renderTugBaskets() {
-  // 在拔河繩兩側繪製手繪 3D 立體動物（左側面向左，右側水平翻轉面向右）
-  leftAnimalsSvgEl.innerHTML = tugState.leftWeights
-    .slice(0, 6)
-    .map((item, idx) => {
-      const x = -72 - idx * 44;
-      const scale = ANIMAL_SCALE[item.type] || 1;
-      return `
-        <g class="rope-animal" data-side="left" data-index="${idx}" transform="translate(${x}, 24)" style="cursor:pointer;">
-          <title>點擊移除 ${item.name} (${item.weight} gw)</title>
-          <ellipse cx="0" cy="${22 * scale}" rx="${16 * scale}" ry="4.5" fill="#0f172a" fill-opacity="0.22" />
-          <g transform="scale(${scale}) rotate(-5)" filter="url(#animal3dShadow)">
-            ${getAnimalSvgContent(item.type)}
-          </g>
-          <text x="0" y="${-22 * scale}" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">${item.weight}g</text>
-        </g>
-      `;
-    })
-    .join('');
+  const groundRelY = 50; // tugCart 在 y=112，地面線在 y=162，相對距離為 50
 
-  rightAnimalsSvgEl.innerHTML = tugState.rightWeights
-    .slice(0, 6)
-    .map((item, idx) => {
-      const x = 72 + idx * 44;
-      const scale = ANIMAL_SCALE[item.type] || 1;
-      return `
-        <g class="rope-animal" data-side="right" data-index="${idx}" transform="translate(${x}, 24)" style="cursor:pointer;">
-          <title>點擊移除 ${item.name} (${item.weight} gw)</title>
-          <ellipse cx="0" cy="${22 * scale}" rx="${16 * scale}" ry="4.5" fill="#0f172a" fill-opacity="0.22" />
-          <g transform="scale(-${scale}, ${scale}) rotate(-5)" filter="url(#animal3dShadow)">
-            ${getAnimalSvgContent(item.type)}
+  // 計算每側動物的不重疊位置（依寬度動態累加）
+  const buildSideHtml = (list, side) => {
+    const isLeft = side === 'left';
+    const labelColor = isLeft ? '#1d4ed8' : '#b91c1c';
+    const borderColor = isLeft ? '#bfdbfe' : '#fecaca';
+    let cursor = 34; // 從中心白布外側留白開始
+
+    return list
+      .slice(0, 5)
+      .map((item, idx) => {
+        const scale = ANIMAL_SCALE[item.type] || 1;
+        const width = ANIMAL_WIDTH[item.type] || 52;
+        const centerDist = cursor + width / 2;
+        cursor += width + 10; // 動物間距 10px，避免卡在一起
+
+        const x = isLeft ? -centerDist : centerDist;
+        const animalY = groundRelY - 22 * scale; // 腳底對齊地面線
+        const scaleTransform = isLeft
+          ? `scale(${scale}) rotate(-4)`
+          : `scale(-${scale}, ${scale}) rotate(-4)`;
+
+        return `
+          <g class="rope-animal" data-side="${side}" data-index="${idx}" transform="translate(${x}, 0)" style="cursor:pointer;">
+            <title>點擊移除 ${item.name} (${item.weight} gw)</title>
+            <ellipse cx="0" cy="${groundRelY}" rx="${16 * scale}" ry="4" fill="#0f172a" fill-opacity="0.22" />
+            <g transform="translate(0, ${animalY}) ${scaleTransform}" filter="url(#animal3dShadow)">
+              ${getAnimalSvgContent(item.type)}
+            </g>
+            <!-- 拉力標示位於動物下方（地面線下方，完全不被遮擋） -->
+            <rect x="-22" y="${groundRelY + 8}" width="44" height="18" rx="9" fill="#ffffff" stroke="${borderColor}" stroke-width="1.2" />
+            <text x="0" y="${groundRelY + 21}" text-anchor="middle" font-size="11" font-weight="700" fill="${labelColor}">${item.weight}gw</text>
           </g>
-          <text x="0" y="${-22 * scale}" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">${item.weight}g</text>
-        </g>
-      `;
-    })
-    .join('');
+        `;
+      })
+      .join('');
+  };
+
+  leftAnimalsSvgEl.innerHTML = buildSideHtml(tugState.leftWeights, 'left');
+  rightAnimalsSvgEl.innerHTML = buildSideHtml(tugState.rightWeights, 'right');
 }
 
 function addTugWeight(side, animal) {
   if (side === 'left') {
-    if (tugState.leftForce + animal.weight > 500) return;
+    if (tugState.leftWeights.length >= 5 || tugState.leftForce + animal.weight > 500) return;
     tugState.leftWeights.push(animal);
     tugState.leftForce = Math.min(500, tugState.leftForce + animal.weight);
   } else {
-    if (tugState.rightForce + animal.weight > 500) return;
+    if (tugState.rightWeights.length >= 5 || tugState.rightForce + animal.weight > 500) return;
     tugState.rightWeights.push(animal);
     tugState.rightForce = Math.min(500, tugState.rightForce + animal.weight);
   }
@@ -762,15 +775,18 @@ document.querySelectorAll('.tug-draggable').forEach((el) => {
 
 function renderTugArrows() {
   const cx = tugState.cartX;
-  const leftLen = Math.min(140, (tugState.leftForce / 500) * 140);
-  const rightLen = Math.min(140, (tugState.rightForce / 500) * 140);
+  const arrowY = 62; // 明確位於麻繩上方，不被繩子擋住
+  const leftLen = tugState.leftForce > 0 ? Math.max(24, Math.min(150, (tugState.leftForce / 500) * 150)) : 0;
+  const rightLen = tugState.rightForce > 0 ? Math.max(24, Math.min(150, (tugState.rightForce / 500) * 150)) : 0;
 
   if (leftLen > 0) {
-    const x1 = cx - 45;
+    const x1 = cx - 32;
     const x2 = x1 - leftLen;
     leftArrowLineEl.setAttribute('x1', x1);
+    leftArrowLineEl.setAttribute('y1', arrowY);
     leftArrowLineEl.setAttribute('x2', x2);
-    leftArrowHeadEl.setAttribute('points', `${x2},95 ${x2 - 16},105 ${x2},115`);
+    leftArrowLineEl.setAttribute('y2', arrowY);
+    leftArrowHeadEl.setAttribute('points', `${x2},${arrowY - 10} ${x2 - 16},${arrowY} ${x2},${arrowY + 10}`);
     leftArrowLineEl.style.display = 'inline';
     leftArrowHeadEl.style.display = 'inline';
   } else {
@@ -779,11 +795,13 @@ function renderTugArrows() {
   }
 
   if (rightLen > 0) {
-    const x1 = cx + 45;
+    const x1 = cx + 32;
     const x2 = x1 + rightLen;
     rightArrowLineEl.setAttribute('x1', x1);
+    rightArrowLineEl.setAttribute('y1', arrowY);
     rightArrowLineEl.setAttribute('x2', x2);
-    rightArrowHeadEl.setAttribute('points', `${x2},95 ${x2 + 16},105 ${x2},115`);
+    rightArrowLineEl.setAttribute('y2', arrowY);
+    rightArrowHeadEl.setAttribute('points', `${x2},${arrowY - 10} ${x2 + 16},${arrowY} ${x2},${arrowY + 10}`);
     rightArrowLineEl.style.display = 'inline';
     rightArrowHeadEl.style.display = 'inline';
   } else {
@@ -791,7 +809,7 @@ function renderTugArrows() {
     rightArrowHeadEl.style.display = 'none';
   }
 
-  tugCartEl.setAttribute('transform', `translate(${cx}, 105)`);
+  tugCartEl.setAttribute('transform', `translate(${cx}, 112)`);
 }
 
 tugStartBtn.addEventListener('click', () => {
