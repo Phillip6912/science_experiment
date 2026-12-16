@@ -464,6 +464,8 @@ const leftDropOverlayEl = document.getElementById('leftDropOverlay');
 const rightDropOverlayEl = document.getElementById('rightDropOverlay');
 const leftAnimalsSvgEl = document.getElementById('leftAnimalsSvg');
 const rightAnimalsSvgEl = document.getElementById('rightAnimalsSvg');
+const leftGripOverlayEl = document.getElementById('leftGripOverlay');
+const rightGripOverlayEl = document.getElementById('rightGripOverlay');
 
 const leftForceTextEl = document.getElementById('leftForceText');
 const rightForceTextEl = document.getElementById('rightForceText');
@@ -649,48 +651,109 @@ document.querySelectorAll('[data-animal-icon]').forEach((svgEl) => {
   svgEl.innerHTML = getAnimalSvgContent(svgEl.dataset.animalIcon);
 });
 
-function renderTugBaskets() {
-  const groundRelY = 50; // tugCart 在 y=112，地面線在 y=162，相對距離為 50
+// 疊在麻繩上方的「抓握／咬住／捲住」立體細節（以面向左邊的右側動物為基準，左側自動水平翻轉）
+function getAnimalGripSvg(type) {
+  switch (type) {
+    case 'mouse':
+      // 小老鼠用兩隻前爪抓住麻繩並露出小白牙咬住
+      return `
+        <path d="M -8 5 Q -12 -1 -15 -2" fill="none" stroke="#cbd5e1" stroke-width="3.2" stroke-linecap="round" />
+        <ellipse cx="-16" cy="-1" rx="3" ry="2.2" fill="#fbcfe8" stroke="#475569" stroke-width="0.9" />
+        <ellipse cx="-11" cy="1" rx="2.8" ry="2" fill="#f1f5f9" stroke="#475569" stroke-width="0.9" />
+        <rect x="-18" y="-3" width="2.4" height="3.2" rx="0.6" fill="#ffffff" stroke="#475569" stroke-width="0.6" />
+      `;
+    case 'cat':
+      // 橘貓伸出兩隻白手套前爪緊緊抱抓麻繩
+      return `
+        <path d="M -6 8 Q -12 3 -15 -1" fill="none" stroke="#fb923c" stroke-width="4.5" stroke-linecap="round" />
+        <ellipse cx="-16" cy="-1.5" rx="3.8" ry="2.8" fill="#ffffff" stroke="#9a3412" stroke-width="1" />
+        <ellipse cx="-10" cy="1" rx="3.4" ry="2.6" fill="#ffffff" stroke="#9a3412" stroke-width="1" />
+      `;
+    case 'dog':
+      // 小狗前爪踏住並露出白牙咬緊麻繩
+      return `
+        <path d="M -8 7 Q -13 2 -16 -1" fill="none" stroke="#d97706" stroke-width="4.5" stroke-linecap="round" />
+        <ellipse cx="-16.5" cy="-1.5" rx="3.6" ry="2.6" fill="#fde68a" stroke="#78350f" stroke-width="1" />
+        <!-- 咬住繩子的上下白牙 -->
+        <polygon points="-22,-4 -19,-4 -20.5,-1" fill="#ffffff" stroke="#78350f" stroke-width="0.6" />
+        <polygon points="-21,3 -18,3 -19.5,0.5" fill="#ffffff" stroke="#78350f" stroke-width="0.6" />
+      `;
+    case 'horse':
+      // 駿馬伸出馬蹄勾拉並咬住麻繩
+      return `
+        <path d="M -19 -2 Q -22 1 -18 3" fill="none" stroke="#fde68a" stroke-width="2" stroke-linecap="round" />
+        <path d="M -7 7 Q -13 3 -15 -1" fill="none" stroke="#b45309" stroke-width="4.5" stroke-linecap="round" />
+        <rect x="-17.5" y="-3" width="4.5" height="3.5" rx="1.2" fill="#1e293b" />
+      `;
+    case 'elephant':
+      // 大象用長鼻子直接繞著麻繩捲住一圈
+      return `
+        <path d="M -18 -5 Q -26 -3 -25 2 Q -23 6 -18 2 Q -16 -1 -20 -1" fill="none" stroke="#64748b" stroke-width="5.4" stroke-linecap="round" />
+        <path d="M -18 -5 Q -26 -3 -25 2 Q -23 6 -18 2" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" />
+      `;
+    default:
+      return '';
+  }
+}
 
-  // 計算每側動物的不重疊位置（依寬度動態累加）
+function renderTugBaskets() {
+  const groundRelY = 24; // tugCart 在 y=132，地面線在 y=156，相對距離為 24
+
   const buildSideHtml = (list, side) => {
     const isLeft = side === 'left';
     const labelColor = isLeft ? '#1d4ed8' : '#b91c1c';
     const borderColor = isLeft ? '#bfdbfe' : '#fecaca';
-    let cursor = 34; // 從中心白布外側留白開始
+    let cursor = 34;
 
-    return list
-      .slice(0, 5)
-      .map((item, idx) => {
-        const scale = ANIMAL_SCALE[item.type] || 1;
-        const width = ANIMAL_WIDTH[item.type] || 52;
-        const centerDist = cursor + width / 2;
-        cursor += width + 10; // 動物間距 10px，避免卡在一起
+    const bodyParts = [];
+    const gripParts = [];
 
-        const x = isLeft ? -centerDist : centerDist;
-        const animalY = groundRelY - 22 * scale; // 腳底對齊地面線
-        const scaleTransform = isLeft
-          ? `scale(${scale}) rotate(-4)`
-          : `scale(-${scale}, ${scale}) rotate(-4)`;
+    list.slice(0, 5).forEach((item, idx) => {
+      const scale = ANIMAL_SCALE[item.type] || 1;
+      const width = ANIMAL_WIDTH[item.type] || 52;
+      const centerDist = cursor + width / 2;
+      cursor += width + 10;
 
-        return `
-          <g class="rope-animal" data-side="${side}" data-index="${idx}" transform="translate(${x}, 0)" style="cursor:pointer;">
-            <title>點擊移除 ${item.name} (${item.weight} gw)</title>
-            <ellipse cx="0" cy="${groundRelY}" rx="${16 * scale}" ry="4" fill="#0f172a" fill-opacity="0.22" />
-            <g transform="translate(0, ${animalY}) ${scaleTransform}" filter="url(#animal3dShadow)">
-              ${getAnimalSvgContent(item.type)}
-            </g>
-            <!-- 拉力標示位於動物下方（地面線下方，完全不被遮擋） -->
-            <rect x="-22" y="${groundRelY + 8}" width="44" height="18" rx="9" fill="#ffffff" stroke="${borderColor}" stroke-width="1.2" />
-            <text x="0" y="${groundRelY + 21}" text-anchor="middle" font-size="11" font-weight="700" fill="${labelColor}">${item.weight}gw</text>
+      const x = isLeft ? -centerDist : centerDist;
+      const animalY = groundRelY - 22 * scale; // 腳底對齊地面線
+      // 左側動物面向右（中心紅線）並向左後傾；右側動物面向左（中心紅線）並向右後傾
+      const bodyTransform = isLeft
+        ? `translate(0, ${animalY}) rotate(-8) scale(-${scale}, ${scale})`
+        : `translate(0, ${animalY}) rotate(8) scale(${scale})`;
+
+      bodyParts.push(`
+        <g class="rope-animal" data-side="${side}" data-index="${idx}" transform="translate(${x}, 0)" style="cursor:pointer;">
+          <title>點擊移除 ${item.name} (${item.weight} gw)</title>
+          <ellipse cx="0" cy="${groundRelY}" rx="${16 * scale}" ry="4" fill="#0f172a" fill-opacity="0.22" />
+          <g transform="${bodyTransform}" filter="url(#animal3dShadow)">
+            ${getAnimalSvgContent(item.type)}
           </g>
-        `;
-      })
-      .join('');
+          <rect x="-22" y="${groundRelY + 8}" width="44" height="18" rx="9" fill="#ffffff" stroke="${borderColor}" stroke-width="1.2" />
+          <text x="0" y="${groundRelY + 21}" text-anchor="middle" font-size="11" font-weight="700" fill="${labelColor}">${item.weight}gw</text>
+        </g>
+      `);
+
+      // 抓握／咬住／捲住麻繩的部件，精準落在 y=0 麻繩上方
+      const gripTransform = isLeft
+        ? `translate(${x}, 0) scale(-${scale}, ${scale})`
+        : `translate(${x}, 0) scale(${scale})`;
+      gripParts.push(`
+        <g class="rope-animal" data-side="${side}" data-index="${idx}" transform="${gripTransform}" style="cursor:pointer;">
+          ${getAnimalGripSvg(item.type)}
+        </g>
+      `);
+    });
+
+    return { bodyHtml: bodyParts.join(''), gripHtml: gripParts.join('') };
   };
 
-  leftAnimalsSvgEl.innerHTML = buildSideHtml(tugState.leftWeights, 'left');
-  rightAnimalsSvgEl.innerHTML = buildSideHtml(tugState.rightWeights, 'right');
+  const leftData = buildSideHtml(tugState.leftWeights, 'left');
+  const rightData = buildSideHtml(tugState.rightWeights, 'right');
+
+  leftAnimalsSvgEl.innerHTML = leftData.bodyHtml;
+  rightAnimalsSvgEl.innerHTML = rightData.bodyHtml;
+  leftGripOverlayEl.innerHTML = leftData.gripHtml;
+  rightGripOverlayEl.innerHTML = rightData.gripHtml;
 }
 
 function addTugWeight(side, animal) {
@@ -707,7 +770,7 @@ function addTugWeight(side, animal) {
 }
 
 // 點擊拔河繩上的動物直接移除
-[leftAnimalsSvgEl, rightAnimalsSvgEl].forEach((groupEl) => {
+[leftAnimalsSvgEl, rightAnimalsSvgEl, leftGripOverlayEl, rightGripOverlayEl].forEach((groupEl) => {
   groupEl.addEventListener('click', (e) => {
     const target = e.target.closest('.rope-animal');
     if (!target) return;
@@ -809,7 +872,7 @@ function renderTugArrows() {
     rightArrowHeadEl.style.display = 'none';
   }
 
-  tugCartEl.setAttribute('transform', `translate(${cx}, 112)`);
+  tugCartEl.setAttribute('transform', `translate(${cx}, 132)`);
 }
 
 tugStartBtn.addEventListener('click', () => {

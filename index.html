@@ -199,22 +199,25 @@
             <rect id="leftDropOverlay" x="10" y="10" width="365" height="205" rx="10" fill="#3b82f6" fill-opacity="0" />
             <rect id="rightDropOverlay" x="385" y="10" width="365" height="205" rx="10" fill="#ef4444" fill-opacity="0" />
             <!-- 地面與中心紅線 -->
-            <line x1="30" y1="162" x2="730" y2="162" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round" />
+            <line x1="30" y1="156" x2="730" y2="156" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round" />
             <line x1="380" y1="26" x2="380" y2="205" stroke="#ef4444" stroke-dasharray="6 4" stroke-width="3" />
             <text x="380" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">中心紅線</text>
 
             <!-- 拔河繩與中央白布 -->
-            <g id="tugCart" transform="translate(380, 112)">
-              <!-- 麻繩 -->
-              <line x1="-310" y1="0" x2="310" y2="0" stroke="#b45309" stroke-width="7" stroke-linecap="round" />
-              <line x1="-310" y1="0" x2="310" y2="0" stroke="#d97706" stroke-width="3" stroke-dasharray="8 6" />
-              <!-- 綁在繩子正中央的白布 -->
-              <rect x="-8" y="-12" width="16" height="22" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="2" />
-              <path d="M -4 10 L -10 38 L -2 34 L 0 10 Z" fill="#ffffff" stroke="#64748b" stroke-width="1.5" />
-              <path d="M 4 10 L 10 38 L 2 34 L 0 10 Z" fill="#ffffff" stroke="#64748b" stroke-width="1.5" />
-              <!-- 兩側動物顯示區 -->
+            <g id="tugCart" transform="translate(380, 132)">
+              <!-- 兩側動物身體（位於麻繩後方） -->
               <g id="leftAnimalsSvg"></g>
               <g id="rightAnimalsSvg"></g>
+              <!-- 麻繩 -->
+              <line x1="-315" y1="0" x2="315" y2="0" stroke="#b45309" stroke-width="7" stroke-linecap="round" />
+              <line x1="-315" y1="0" x2="315" y2="0" stroke="#d97706" stroke-width="3" stroke-dasharray="8 6" />
+              <!-- 抓著／咬著／捲住麻繩的爪子與鼻子（疊在麻繩上方營造立體遮擋） -->
+              <g id="leftGripOverlay"></g>
+              <g id="rightGripOverlay"></g>
+              <!-- 綁在繩子正中央的白布 -->
+              <rect x="-8" y="-12" width="16" height="22" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="2" />
+              <path d="M -4 10 L -10 36 L -2 32 L 0 10 Z" fill="#ffffff" stroke="#64748b" stroke-width="1.5" />
+              <path d="M 4 10 L 10 36 L 2 32 L 0 10 Z" fill="#ffffff" stroke="#64748b" stroke-width="1.5" />
             </g>
 
             <!-- 左側拉力箭頭（位於繩子上方，不被遮擋） -->
