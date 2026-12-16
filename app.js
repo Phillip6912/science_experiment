@@ -31,7 +31,7 @@ const springState = {
 };
 
 const springPresetEl = document.getElementById('springPreset');
-const springPathEl = document.getElementById('springPath');
+const springCoilsGroupEl = document.getElementById('springCoilsGroup');
 const hookPathEl = document.getElementById('hookPath');
 const weightsGroupEl = document.getElementById('weightsGroup');
 const rulerGroupEl = document.getElementById('rulerGroup');
@@ -114,25 +114,48 @@ function renderSpringSvg(lenCm) {
   const endY = startY + lenCm * pxPerCm;
   const centerX = 180;
   const coils = 12;
-  const coilWidth = 22;
+  const radiusX = 22;
 
-  // 繪製鋸齒線圈
-  let d = `M ${centerX} ${startY} L ${centerX} ${startY + 10}`;
-  const coilArea = Math.max(20, endY - startY - 20);
+  const topStem = 12;
+  const bottomStem = 12;
+  const coilStart = startY + topStem;
+  const coilEnd = endY - bottomStem;
+  const coilArea = Math.max(24, coilEnd - coilStart);
   const step = coilArea / coils;
 
-  for (let i = 0; i < coils; i++) {
-    const y1 = startY + 10 + i * step + step * 0.25;
-    const y2 = startY + 10 + i * step + step * 0.75;
-    const x1 = centerX - coilWidth;
-    const x2 = centerX + coilWidth;
-    d += ` L ${x1} ${y1} L ${x2} ${y2}`;
-  }
-  d += ` L ${centerX} ${endY - 10} L ${centerX} ${endY}`;
-  springPathEl.setAttribute('d', d);
+  const isFatigued = springState.permanentDeform > 0;
+  const frontStroke = isFatigued ? 'url(#fatigueFront)' : 'url(#silverFront)';
+  const backStroke = isFatigued ? '#7f1d1d' : 'url(#silverBack)';
 
-  // 彈性疲乏時改變彈簧顏色提示
-  springPathEl.setAttribute('stroke', springState.permanentDeform > 0 ? '#dc2626' : '#2563eb');
+  // 1. 背面半圈（先畫，營造 3D 遮擋感）
+  let backHtml = `<line x1="${centerX}" y1="${startY}" x2="${centerX}" y2="${coilStart}" stroke="#64748b" stroke-width="5" stroke-linecap="round" />`;
+  for (let i = 0; i < coils; i++) {
+    const yTop = coilStart + i * step;
+    const yMid = yTop + step * 0.5;
+    const xRight = centerX + radiusX;
+    const xLeft = centerX - radiusX;
+    if (i === 0) {
+      // 頂端連接到第一圈右側
+      backHtml += `<path d="M ${centerX} ${yTop} C ${centerX + radiusX * 0.8} ${yTop}, ${xRight} ${yTop + step * 0.15}, ${xRight} ${yTop + step * 0.25}" fill="none" stroke="${backStroke}" stroke-width="5" stroke-linecap="round" />`;
+    }
+    // 背面：從左側繞到右側（或從右側繞回左側）
+    backHtml += `<path d="M ${xLeft} ${yMid} C ${xLeft} ${yMid + step * 0.18}, ${xRight} ${yMid + step * 0.32}, ${xRight} ${yTop + step}" fill="none" stroke="${backStroke}" stroke-width="4.5" stroke-linecap="round" />`;
+  }
+
+  // 2. 正面半圈（後畫，帶有銀色金屬高光）
+  let frontHtml = '';
+  for (let i = 0; i < coils; i++) {
+    const yTop = coilStart + i * step;
+    const yMid = yTop + step * 0.5;
+    const xRight = centerX + radiusX;
+    const xLeft = centerX - radiusX;
+    const yStart = i === 0 ? yTop + step * 0.25 : yTop;
+    frontHtml += `<path d="M ${xRight} ${yStart} C ${xRight} ${yStart + step * 0.15}, ${xLeft} ${yMid - step * 0.15}, ${xLeft} ${yMid}" fill="none" stroke="${frontStroke}" stroke-width="6" stroke-linecap="round" />`;
+  }
+  frontHtml += `<line x1="${centerX}" y1="${coilEnd}" x2="${centerX}" y2="${endY}" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" />`;
+  frontHtml += `<path d="M ${centerX + radiusX} ${coilEnd} C ${centerX + radiusX} ${coilEnd + 4}, ${centerX} ${coilEnd + 4}, ${centerX} ${coilEnd + 6}" fill="none" stroke="${frontStroke}" stroke-width="5" stroke-linecap="round" />`;
+
+  springCoilsGroupEl.innerHTML = backHtml + frontHtml;
 
   // 繪製掛鉤
   hookPathEl.setAttribute('d', `M ${centerX} ${endY} L ${centerX} ${endY + 14} a 6 6 0 1 1 -8 6`);
