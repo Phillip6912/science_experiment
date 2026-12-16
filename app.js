@@ -16,9 +16,9 @@ tabBtns.forEach((btn) => {
 // 實驗一：彈簧伸長測試（含彈性疲乏）
 // ==========================================
 const SPRING_PRESETS = {
-  soft: { name: '軟彈簧', baseLength: 10, k: 20, elasticLimit: 150 },   // 20 gw / cm
-  medium: { name: '標準彈簧', baseLength: 10, k: 30, elasticLimit: 250 }, // 30 gw / cm
-  hard: { name: '硬彈簧', baseLength: 10, k: 50, elasticLimit: 400 },   // 50 gw / cm
+  soft: { name: '軟彈簧', baseLength: 10, k: 10, elasticLimit: 150 },   // 10 gw / cm (每 10g 伸長 1.0 cm)
+  medium: { name: '標準彈簧', baseLength: 10, k: 25, elasticLimit: 250 }, // 25 gw / cm (每 10g 伸長 0.4 cm)
+  hard: { name: '硬彈簧', baseLength: 10, k: 50, elasticLimit: 400 },   // 50 gw / cm (每 10g 伸長 0.2 cm)
 };
 
 const springState = {
@@ -168,31 +168,83 @@ function renderChart() {
   const h = springChartEl.height;
   ctx.clearRect(0, 0, w, h);
 
-  const padL = 44;
-  const padR = 16;
-  const padT = 16;
-  const padB = 30;
+  const padL = 46;
+  const padR = 20;
+  const padT = 22;
+  const padB = 34;
   const plotW = w - padL - padR;
   const plotH = h - padT - padB;
 
-  // 座標軸
-  ctx.strokeStyle = '#94a3b8';
-  ctx.lineWidth = 1;
+  const maxMass = Math.max(250, ...springState.records.map((r) => Math.ceil(r.mass / 50) * 50));
+  const maxExt = Math.max(10, ...springState.records.map((r) => Math.ceil(r.ext / 2) * 2));
+
+  // 背景格線與 Y 軸刻度（伸長量 cm）
+  const ySteps = 5;
+  ctx.font = '10px sans-serif';
+  for (let i = 0; i <= ySteps; i++) {
+    const val = (maxExt / ySteps) * i;
+    const y = h - padB - (i / ySteps) * plotH;
+    ctx.strokeStyle = i === 0 ? '#94a3b8' : '#e2e8f0';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(w - padR, y);
+    ctx.stroke();
+
+    // Y 軸刻度小線與數字
+    ctx.strokeStyle = '#64748b';
+    ctx.beginPath();
+    ctx.moveTo(padL - 4, y);
+    ctx.lineTo(padL, y);
+    ctx.stroke();
+
+    ctx.fillStyle = '#475569';
+    ctx.textAlign = 'right';
+    ctx.fillText(val.toFixed(1).replace(/\.0$/, ''), padL - 7, y + 3);
+  }
+
+  // X 軸刻度（掛重 gw）
+  const xSteps = 5;
+  for (let i = 0; i <= xSteps; i++) {
+    const val = Math.round((maxMass / xSteps) * i);
+    const x = padL + (i / xSteps) * plotW;
+    ctx.strokeStyle = i === 0 ? '#94a3b8' : '#e2e8f0';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, padT);
+    ctx.lineTo(x, h - padB);
+    ctx.stroke();
+
+    // X 軸刻度小線與數字
+    ctx.strokeStyle = '#64748b';
+    ctx.beginPath();
+    ctx.moveTo(x, h - padB);
+    ctx.lineTo(x, h - padB + 4);
+    ctx.stroke();
+
+    ctx.fillStyle = '#475569';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${val}`, x, h - padB + 15);
+  }
+
+  // 主座標軸
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(padL, padT);
   ctx.lineTo(padL, h - padB);
   ctx.lineTo(w - padR, h - padB);
   ctx.stroke();
 
-  ctx.fillStyle = '#64748b';
+  // 軸標題
+  ctx.fillStyle = '#334155';
   ctx.font = '11px sans-serif';
-  ctx.fillText('伸長量(cm)', 4, padT + 10);
-  ctx.fillText('掛重(gw)', w - 58, h - 8);
+  ctx.textAlign = 'left';
+  ctx.fillText('伸長量 (cm)', 6, padT - 8);
+  ctx.textAlign = 'right';
+  ctx.fillText('掛重 (gw)', w - 6, h - 5);
 
   if (springState.records.length === 0) return;
-
-  const maxMass = Math.max(200, ...springState.records.map((r) => r.mass));
-  const maxExt = Math.max(10, ...springState.records.map((r) => r.ext));
 
   const sorted = [...springState.records].sort((a, b) => a.mass - b.mass);
 
@@ -214,6 +266,12 @@ function renderChart() {
     ctx.beginPath();
     ctx.arc(x, y, 4, 0, Math.PI * 2);
     ctx.fill();
+
+    // 在點旁邊標示數值
+    ctx.fillStyle = '#1e293b';
+    ctx.font = '10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${pt.ext.toFixed(1)}`, x, y - 7);
   });
 }
 
