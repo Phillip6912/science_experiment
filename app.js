@@ -233,12 +233,77 @@ function renderTable() {
     .join('');
 }
 
-// 綁定實驗一按鈕
-document.querySelectorAll('.weight-btn').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    if (springState.weights.length >= 8) return;
-    springState.weights.push(Number(btn.dataset.weight));
-    updateSpringPhysics();
+// 綁定實驗一：拖曳砝碼與點擊掛上
+const springStageEl = document.querySelector('.spring-stage-wrapper');
+
+function addWeightToSpring(weightValue) {
+  if (springState.weights.length >= 8) return;
+  springState.weights.push(weightValue);
+  updateSpringPhysics();
+}
+
+document.querySelectorAll('.draggable-weight').forEach((el) => {
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    const weightValue = Number(el.dataset.weight);
+    const startX = e.clientX;
+    const startY = e.clientY;
+    let isDragging = false;
+    let ghost = null;
+
+    const onMove = (moveEvent) => {
+      const dx = moveEvent.clientX - startX;
+      const dy = moveEvent.clientY - startY;
+      if (!isDragging && Math.hypot(dx, dy) > 6) {
+        isDragging = true;
+        ghost = el.cloneNode(true);
+        ghost.classList.add('drag-ghost');
+        document.body.appendChild(ghost);
+      }
+      if (isDragging && ghost) {
+        ghost.style.left = `${moveEvent.clientX}px`;
+        ghost.style.top = `${moveEvent.clientY}px`;
+
+        const rect = springStageEl.getBoundingClientRect();
+        const inside =
+          moveEvent.clientX >= rect.left &&
+          moveEvent.clientX <= rect.right &&
+          moveEvent.clientY >= rect.top &&
+          moveEvent.clientY <= rect.bottom;
+        springStageEl.classList.toggle('drop-active', inside);
+      }
+    };
+
+    const onUp = (upEvent) => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      springStageEl.classList.remove('drop-active');
+
+      if (ghost) {
+        ghost.remove();
+        ghost = null;
+      }
+
+      if (!isDragging) {
+        // 短按視為直接點擊掛上
+        addWeightToSpring(weightValue);
+      } else {
+        const rect = springStageEl.getBoundingClientRect();
+        const inside =
+          upEvent.clientX >= rect.left &&
+          upEvent.clientX <= rect.right &&
+          upEvent.clientY >= rect.top &&
+          upEvent.clientY <= rect.bottom;
+        if (inside) {
+          addWeightToSpring(weightValue);
+        }
+      }
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
   });
 });
 

@@ -72,13 +72,25 @@
         <!-- 右側：控制面板與數據圖表 -->
         <div class="control-column">
           <div class="card">
-            <h3>掛上 / 移除砝碼</h3>
-            <p class="hint">點擊砝碼加入掛鉤，觀察伸長量變化；超過彈性限度會造成「彈性疲乏」。</p>
-            <div class="weight-buttons">
-              <button class="btn weight-btn" data-weight="10">+10 gw</button>
-              <button class="btn weight-btn" data-weight="20">+20 gw</button>
-              <button class="btn weight-btn" data-weight="50">+50 gw</button>
-              <button class="btn weight-btn" data-weight="100">+100 gw</button>
+            <h3>砝碼盤（抓起來掛到彈簧上！）</h3>
+            <p class="hint">用滑鼠或手指<strong>按住砝碼</strong>，拖到左邊的彈簧掛鉤放開；也可以直接點一下快速掛上。</p>
+            <div class="weight-tray" id="weightTray">
+              <div class="draggable-weight w10" data-weight="10" title="拖曳或點擊掛上 10 gw">
+                <span class="w-hook"></span>
+                <span class="w-body">10g</span>
+              </div>
+              <div class="draggable-weight w20" data-weight="20" title="拖曳或點擊掛上 20 gw">
+                <span class="w-hook"></span>
+                <span class="w-body">20g</span>
+              </div>
+              <div class="draggable-weight w50" data-weight="50" title="拖曳或點擊掛上 50 gw">
+                <span class="w-hook"></span>
+                <span class="w-body">50g</span>
+              </div>
+              <div class="draggable-weight w100" data-weight="100" title="拖曳或點擊掛上 100 gw">
+                <span class="w-hook"></span>
+                <span class="w-body">100g</span>
+              </div>
             </div>
             <div class="action-row">
               <button id="removeLastWeight" class="btn btn-secondary">卸下最後一個</button>
